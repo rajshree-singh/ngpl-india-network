@@ -12,10 +12,10 @@ not about a pipeline (§8.1, §8.5, §8.8).
 
 | | |
 |---|---|
-| Version | 2.0.1 (2026-09-25) |
-| DOI | [10.5281/zenodo.22961485](https://doi.org/10.5281/zenodo.22961485) — see §11 |
+| Version | 3.0.0 (2026-10-01) |
+| DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) — see §11 |
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
-| Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph |
+| Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; operational figures for 2 months |
 | Spatial reference | EPSG:4326 published; EPSG:7755 for all metric operations |
 | Licence | CC BY 4.0 for data, MIT for code — see §11 |
 
@@ -238,6 +238,7 @@ are reproducible from this record. Do not cite a figure for the other two.**
 | `13_validate_tables.py` | 15 | 15 | yes |
 | `15_validate_vulnerability.py` | 15 | 15 | yes |
 | `17_validate_dictionary_coverage.py` | 8 | 8 | yes, one mutation per rule |
+| `21_validate_operations.py` | 7 | 7 | yes |
 
 An earlier version of this README credited `10_validate_master.py` with 13 caught
 mutations and printed the table twice, once truncated. The figure was not
@@ -461,7 +462,7 @@ data_raw/                                    immutable after ingest
   external/SOURCES.md                        publisher, licence, checksums  COMPLETE
   legacy_v0/                                 superseded versions, preserved COMPLETE
 
-data_processed/                              17 files, 252 columns
+data_processed/                              21 files, 311 columns
   pipeline_master.csv          99 rows, 20 cols, 44/44 checks passing       COMPLETE
   pipeline_topology.csv        37 rows; 27 linear / 10 areal                COMPLETE
   node_candidates.csv          74 waypoint rows, 56 distinct names          COMPLETE
@@ -479,15 +480,19 @@ data_processed/                              17 files, 252 columns
   network_summary.csv          2 rows, one per graph                           COMPLETE
   node_missingness_sensitivity.csv  56 rows; cost of one missing coordinate   COMPLETE
   ranking_agreement.csv        2 rows; stated vs drawable rank agreement      COMPLETE
+  pipeline_operations.csv      70 rows; gas supplied and utilisation, 2 months COMPLETE
+  node_throughput.csv          112 rows; throughput meeting at each node      COMPLETE
+  throughput_vs_centrality.csv 2 rows; does shape predict use?                COMPLETE
+  operations_source_disagreements.csv  4 rows; where PNGRB documents differ   COMPLETE
 
 gis/
   pipeline_routes.geojson      24 features, 39 segments, 47/47 checks        COMPLETE
 
 metadata/
   changelog.csv                substantive corrections, with sources        COMPLETE
-  data_dictionary.csv          all 252 published columns, with category     COMPLETE
+  data_dictionary.csv          all 311 published columns, with category     COMPLETE
 
-scripts/                       23 files; numbered, deterministic, in order  COMPLETE
+scripts/                       27 files; numbered, deterministic, in order  COMPLETE
   ngpl_paths.py                package root + the shared state normaliser
 ```
 
@@ -546,15 +551,20 @@ python scripts/14_build_vulnerability.py     # centrality, cut points, bridges
 python scripts/15_validate_vulnerability.py  # gate — needs networkx installed
 python scripts/16_missing_node_sensitivity.py       # cost of one missing coordinate
 python scripts/17_validate_dictionary_coverage.py   # gate — metadata, not data
+python scripts/18_extract_mis.py <mis.pdf> <YYYY-MM> <dir>  # read a MIS report
+python scripts/19_join_operations.py ...            # attach flow to pipelines
+python scripts/20_build_throughput.py ...           # throughput per node
+python scripts/21_validate_operations.py            # gate — steps 18 to 20
 
 # validator self-tests — each must catch every mutation
 python scripts/12_validate_routes.py --mutate   # 14/14
 python scripts/13_validate_tables.py --mutate   # 15/15
 python scripts/15_validate_vulnerability.py --mutate  # 15/15
 python scripts/17_validate_dictionary_coverage.py --mutate  # 8/8
+python scripts/21_validate_operations.py --mutate           # 7/7
 ```
 
-**52 mutations ship and all 52 are re-runnable by you.** Scripts 10 and 11 have
+**59 mutations ship and all 59 are re-runnable by you.** Scripts 10 and 11 have
 no `--mutate` harness. Mutation testing did shape them — the comment at
 `10_validate_master.py` §7 records that a "value occurs somewhere in the PDF"
 test accepted a changed capacity, because `86` occurs inside other numbers, and a
@@ -602,6 +612,34 @@ verify against the public PDF without running the code.
 
 ## 11. Sources, licence and citation
 
+### Every source used, and what each one contributed
+
+All PNGRB documents come from the same data bank: `https://www.pngrb.gov.in/data-bank/`
+
+| # | Document or dataset | Publisher | What it gave this dataset |
+|---|---|---|---|
+| 1 | *Natural Gas Pipeline Networks in India*, **31 December 2025** | PNGRB | **The primary source.** Every Category-A value: the 99 pipelines, names, operators, authorisation dates, lengths, capacities, states, and the 115 city-gas tap-offs |
+| 2 | *Natural Gas Pipeline Networks in India*, **30 June 2026** | PNGRB | Currency check (§8.7). Confirms all 99 identifiers survive and the register has grown to 101 |
+| 3 | The same register, **4 earlier releases** — 2 Dec 2022, 23 May 2022, 25 Jun 2021, 27 Aug 2020 | PNGRB | Verification of readings only. Never used to add a row |
+| 4 | *PNGRB MIS Report: NGPL*, month of **October 2025** | PNGRB, Statistics Division | Gas supplied, capacity utilisation, determined capacity, operating length |
+| 5 | *PNGRB MIS Report: NGPL*, month of **July 2026** | PNGRB, Statistics Division | The same figures nine months later, giving two independent snapshots |
+| 6 | *PNGRB MIS Report: CGD*, month of **July 2026** | PNGRB, Statistics Division | Independent check on the 91 Geographical Area identifiers; 89 of 91 appear in its 308 areas |
+| 7 | GeoNames `IN.txt`, `admin1CodesASCII.txt` — `https://www.geonames.org/` | GeoNames (CC BY 4.0) | Every Category-B value: the node coordinates |
+| 8 | District Faridabad, Police Station Chhainsa — `https://faridabad.nic.in/` | Government of Haryana | The official spelling and district of Chhainsa. No coordinate assigned |
+| 9 | EOI, GAIL Complex Vijaipur — `https://www.gailonline.com/` | GAIL (India) Limited | That Vijaipur is a GAIL facility in Guna district. No coordinate assigned |
+| 10 | OpenStreetMap — `https://www.openstreetmap.org/` (ODbL) | OSM contributors | Alignment survey, **evidence only**, not redistributed (§8.1) |
+| 11 | Natural Earth 1:10m, India point-of-view edition — `https://www.naturalearthdata.com/` | Natural Earth | Country outline on Figure 1 only |
+| 12 | EPSG Geodetic Parameter Dataset — `https://epsg.org/` | IOGP | CRS definitions: EPSG:4326 and EPSG:7755 |
+
+Six of the twelve are publications of the same regulator. Documents 1 to 3 are
+releases of one register; 4 to 6 are a different series entirely, issued monthly
+by PNGRB's Statistics Division, carrying operational figures the register does
+not contain.
+
+**Software** whose results are published here: NetworkX (the independent
+cross-check of every graph measure), SciPy (Spearman and Kendall correlations),
+pdfplumber (ruled-line reading of the MIS tables), pyproj (geodesic lengths).
+
 **Primary.** Petroleum and Natural Gas Regulatory Board (PNGRB), *Natural Gas
 Pipeline Networks in India — December 2025*. Earlier releases used for
 verification: 2 December 2022, 23 May 2022, 25 June 2021, 27 August 2020, from
@@ -623,12 +661,15 @@ licence does *not* cover, are in `LICENSE-DATA.md` and `LICENSE`.
 
 > R. Singh, I. Naqvi, P. Jain, ngpl-india-network: a provenance-separated
 > reconstruction of India's authorised natural gas transmission network,
-> Zenodo, version 2.0.1, 2026. https://doi.org/10.5281/zenodo.22961485
+> Zenodo, version 3.0.0, 2026. https://doi.org/10.5281/zenodo.23077809
 
 Zenodo also mints a **concept DOI**, `10.5281/zenodo.22810050`, which always
 resolves to the newest version. Cite the version DOI above in anything that
 quotes a figure or a file size from this record, because those change between
 versions; the concept DOI is for pointing a reader at "the dataset" in general.
+Earlier versions remain published and citable: 2.0.1 is
+`10.5281/zenodo.22961485`, 2 is `10.5281/zenodo.22879173` and 1 is
+`10.5281/zenodo.22810051`.
 
 `CITATION.cff` carries the same information in machine-readable form; GitHub and
 Zenodo both read it. **The creator list must be identical in three places: the

@@ -8,20 +8,23 @@ abstract: >-
   Common Carrier pipelines form the analytical scope and 27 admit a node-edge
   representation. Every variable is labelled source-derived, GIS-derived or
   analytically derived. Includes 215 automated validation checks and five
-  closure proofs against subtotals printed in the source. Version 2 adds a
-  per-node measurement of how far a criticality ranking moves when one route
-  point has no coordinate, and a validator that checks the data dictionary
-  against the published headers in both directions.
+  closure proofs against subtotals printed in the source. Version 3 adds an operational layer taken from the PNGRB NGPL MIS reports of
+  October 2025 and July 2026: gas actually supplied and capacity utilisation
+  per pipeline, the throughput meeting at each route point, and the rank
+  agreement between that throughput and the topological centrality already
+  published.
 type: dataset
-version: 2.0.1
-date-released: "2026-09-25"
+version: 3.0.0
+date-released: "2026-10-01"
 license: CC-BY-4.0
 license-url: "https://creativecommons.org/licenses/by/4.0/"
 repository-code: "https://github.com/rajshree-singh/ngpl-india-network"
-# This version's DOI. The concept DOI, which always resolves to the newest
-# version, is 10.5281/zenodo.22810050 and is deliberately NOT used here: a
-# CITATION.cff describes the version it ships inside.
-doi: "10.5281/zenodo.22961485"
+# The DOI of THIS version, reserved on Zenodo before publication so that the
+# published files carry their own identifier. The concept DOI, which always
+# resolves to the newest version, is 10.5281/zenodo.22810050 and is
+# deliberately NOT used here: a CITATION.cff describes the version it ships
+# inside. The previous version, 2.0.1, is 10.5281/zenodo.22961485.
+doi: "10.5281/zenodo.23077809"
 # The creator list here MUST match the CREATORS on the Zenodo record and the
 # dataset reference in any paper citing this record. All three are listed in all
 # three places. Change them together, never one alone.

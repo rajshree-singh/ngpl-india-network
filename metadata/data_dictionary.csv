@@ -251,3 +251,62 @@ ranking_agreement.csv,spearman_rho,C,dimensionless,Spearman rank correlation of 
 ranking_agreement.csv,kendall_tau_b,C,dimensionless,Kendall tau-b of betweenness between the two topologies
 ranking_agreement.csv,top5_retained,C,count (0-5),Number of the five most central nodes on G_stated that are also in the top five on G_drawable
 ranking_agreement.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
+pipeline_operations.csv,pipeline_id,C,text,"The register pipeline this MIS row was matched to. The MIS prints no PL Unique ID, so this is the result of the join in 19_join_operations.py, not a value either document states."
+pipeline_operations.csv,pipeline_name_register,A,text,"Name as the register prints it, carried through so the match can be read without opening pipeline_master.csv."
+pipeline_operations.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+pipeline_operations.csv,mis_section,A,text,"Which MIS table the row came from: operational, partially_commissioned or under_construction."
+pipeline_operations.csv,is_merged_figure,A,text,TRUE where the MIS prints ONE set of figures covering two pipelines. The figures are repeated against both and must not be added together or divided between them.
+pipeline_operations.csv,merged_with_pipeline_id,C,text,"The other pipeline sharing that merged figure, or NA."
+pipeline_operations.csv,authorised_length_km,A,km,Authorised length as the MIS prints it. Compared with the register's figure; see length_agrees.
+pipeline_operations.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
+pipeline_operations.csv,determined_capacity_mmscmd,A,MMSCMD,"Monthly determined capacity as printed. This, not design capacity, is the denominator of capacity_utilisation_pct."
+pipeline_operations.csv,gas_supplied_mmscmd,A,MMSCMD,"Natural gas supplied in the reported month. NA where the report prints a dash or leaves the cell blank -- an under-construction pipeline supplies no gas, which is not the same as supplying zero."
+pipeline_operations.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed. Values above 100 occur and are not errors: the pipeline carried more than its determined capacity.
+pipeline_operations.csv,operating_length_km,A,km,Operating length as printed.
+pipeline_operations.csv,under_construction_length_km,A,km,Under-construction length as printed.
+pipeline_operations.csv,join_key_used,C,text,entity+date where that pair is unique in the register; entity+date+name where it is not. Eleven register keys are shared by two or more pipelines.
+pipeline_operations.csv,authorised_length_register_km,A,km,"The register's authorised length for the matched pipeline, carried so the comparison can be checked."
+pipeline_operations.csv,length_agrees,C,text,Outcome of comparing the two authorised lengths. A merged figure covers two pipelines and is marked not comparable.
+pipeline_operations.csv,utilisation_check,C,text,"Whether the row reproduces the regulator's own identity, utilisation = supplied / determined x 100. Rows with an NA among the three are recorded as NOT CHECKED, never as passed."
+pipeline_operations.csv,provenance_category,C,text,States which columns are source-derived and which are the join.
+node_throughput.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+node_throughput.csv,node_id,A,text,"Route point, as in pipeline_nodes.csv."
+node_throughput.csv,node_name,A,text,Name as the register prints it.
+node_throughput.csv,degree_stated,C,count,Number of edges at this node on the stated topology; repeated from node_vulnerability.csv.
+node_throughput.csv,betweenness_stated,C,dimensionless,Normalised unweighted betweenness on the stated topology; repeated from node_vulnerability.csv so the two rankings sit side by side.
+node_throughput.csv,pipelines_at_node,A,text,Semicolon list of the pipelines meeting here.
+node_throughput.csv,pipelines_with_flow_data,C,text,"Those of them the MIS reports a gas-supplied figure for, in this month."
+node_throughput.csv,pipelines_without_flow_data,C,text,"Those it does not. A pipeline is listed here when the MIS prints no figure, not when it printed zero."
+node_throughput.csv,throughput_mmscmd,C,MMSCMD,"Sum of gas supplied over the DISTINCT pipelines meeting here; a figure the MIS prints for a merged pair is counted once. NA where no pipeline at this node has a figure -- never 0, because no data is not no gas."
+node_throughput.csv,throughput_basis,C,text,States the counting rule in the file itself.
+node_throughput.csv,provenance_category,C,text,C. Derived from the MIS figures and the edge list.
+throughput_vs_centrality.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+throughput_vs_centrality.csv,n_nodes_compared,C,count,Nodes carrying both a betweenness and a throughput. Nodes without a throughput are excluded rather than scored zero.
+throughput_vs_centrality.csv,spearman_rho,C,dimensionless,Rank correlation between betweenness and throughput over those nodes.
+throughput_vs_centrality.csv,kendall_tau_b,C,dimensionless,"The same comparison, less sensitive to ties."
+throughput_vs_centrality.csv,top5_shared,C,count,How many nodes appear in both the five highest by betweenness and the five highest by throughput.
+throughput_vs_centrality.csv,top5_by_betweenness,C,text,"Those five node names, by betweenness."
+throughput_vs_centrality.csv,top5_by_throughput,C,text,"Those five node names, by throughput."
+throughput_vs_centrality.csv,provenance_category,C,text,C.
+operations_source_disagreements.csv,authorisation_date_mis,A,date,"Authorisation date as the MIS prints it, dd.mm.yyyy."
+operations_source_disagreements.csv,authorised_length_km,A,km,Authorised length as the MIS prints it.
+operations_source_disagreements.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed.
+operations_source_disagreements.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
+operations_source_disagreements.csv,determined_capacity_mmscmd,A,MMSCMD,Monthly determined capacity as printed.
+operations_source_disagreements.csv,entity_mis,A,text,Operating entity as the MIS prints it.
+operations_source_disagreements.csv,gas_supplied_mmscmd,A,MMSCMD,Gas supplied as printed; NA for a dash or a blank.
+operations_source_disagreements.csv,hydrotested_length_km,A,km,Hydrotested length as printed.
+operations_source_disagreements.csv,lowered_length_km,A,km,Lowered length as printed.
+operations_source_disagreements.csv,merged_in_source,A,text,TRUE where the MIS printed one set of figures for two pipelines.
+operations_source_disagreements.csv,merged_with,A,text,"The other pipeline name sharing that figure, or NA."
+operations_source_disagreements.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+operations_source_disagreements.csv,operating_length_km,A,km,Operating length as printed.
+operations_source_disagreements.csv,pipeline_name_mis,A,text,Pipeline name as the MIS prints it.
+operations_source_disagreements.csv,reason,C,text,"Why the row is here and not in pipeline_operations.csv. Every entry is a disagreement between two PNGRB documents, or a pipeline authorised after the register release this dataset describes."
+operations_source_disagreements.csv,section,A,text,Which MIS table the row came from.
+operations_source_disagreements.csv,sno,A,count,"Serial number as printed in the MIS. These are not always consecutive: the October 2025 under-construction table runs 1, 2, 3, 5, 6, 7."
+operations_source_disagreements.csv,states_mis,A,text,States the MIS says the pipeline passes through.
+operations_source_disagreements.csv,target_completion,A,text,Target completion as printed.
+operations_source_disagreements.csv,under_construction_length_km,A,km,Under-construction length as printed.
+operations_source_disagreements.csv,utilisation_check,C,text,Whether the row reproduced the regulator's identity.
+operations_source_disagreements.csv,welded_length_km,A,km,Welded length as printed.

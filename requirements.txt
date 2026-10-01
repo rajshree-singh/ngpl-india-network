@@ -14,3 +14,6 @@ scipy>=1.9          # Spearman rho and Kendall tau-b in
                     # 16_missing_node_sensitivity.py. kendalltau(variant="b")
                     # needs 1.7 or later; 1.9 is the floor tested.
 requests>=2.28      # 00a/00b fetch the source and the gazetteer
+pdfplumber>=0.11    # 18_extract_mis.py reads the MIS tables by ruled-line
+                    # position. The MIS tables are ruled; the register's are
+                    # not, which is why only the MIS can be read by machine.
