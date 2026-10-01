@@ -22,7 +22,7 @@ WHY THE CHECKSUM MATTERS MORE THAN THE DOWNLOAD
 
 IF THE DOWNLOAD FAILS
   The direct URL may change. Download the December 2025 release by hand from
-  https://www.pngrb.gov.in/data-bank/ , save it as
+  https://www.pngrb.gov.in/eng-web/data-bank.html , save it as
   data_raw/20251231_NGPL.pdf , and run this script again. It will verify the
   file you placed and tell you whether it is the right one.
 """
@@ -38,7 +38,7 @@ from ngpl_paths import ROOT, ROOT_REASON, ensure_dirs
 EXPECTED_SHA256 = "8c209fa7757b420f3485190d769a93efc8dcf7069e9c20a77aab8bf2fd5222e2"
 EXPECTED_BYTES  = 902241
 URL  = "https://www.pngrb.gov.in/data-bank/20251231_NGPL.pdf"
-PAGE = "https://www.pngrb.gov.in/data-bank/"
+PAGE = "https://www.pngrb.gov.in/eng-web/data-bank.html"
 
 ensure_dirs()
 DEST = os.path.join(ROOT, "data_raw", "20251231_NGPL.pdf")

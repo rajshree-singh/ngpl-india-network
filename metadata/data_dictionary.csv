@@ -253,7 +253,7 @@ ranking_agreement.csv,top5_retained,C,count (0-5),Number of the five most centra
 ranking_agreement.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
 pipeline_operations.csv,pipeline_id,C,text,"The register pipeline this MIS row was matched to. The MIS prints no PL Unique ID, so this is the result of the join in 19_join_operations.py, not a value either document states."
 pipeline_operations.csv,pipeline_name_register,A,text,"Name as the register prints it, carried through so the match can be read without opening pipeline_master.csv."
-pipeline_operations.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+pipeline_operations.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
 pipeline_operations.csv,mis_section,A,text,"Which MIS table the row came from: operational, partially_commissioned or under_construction."
 pipeline_operations.csv,is_merged_figure,A,text,TRUE where the MIS prints ONE set of figures covering two pipelines. The figures are repeated against both and must not be added together or divided between them.
 pipeline_operations.csv,merged_with_pipeline_id,C,text,"The other pipeline sharing that merged figure, or NA."
@@ -269,7 +269,7 @@ pipeline_operations.csv,authorised_length_register_km,A,km,"The register's autho
 pipeline_operations.csv,length_agrees,C,text,Outcome of comparing the two authorised lengths. A merged figure covers two pipelines and is marked not comparable.
 pipeline_operations.csv,utilisation_check,C,text,"Whether the row reproduces the regulator's own identity, utilisation = supplied / determined x 100. Rows with an NA among the three are recorded as NOT CHECKED, never as passed."
 pipeline_operations.csv,provenance_category,C,text,States which columns are source-derived and which are the join.
-node_throughput.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+node_throughput.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
 node_throughput.csv,node_id,A,text,"Route point, as in pipeline_nodes.csv."
 node_throughput.csv,node_name,A,text,Name as the register prints it.
 node_throughput.csv,degree_stated,C,count,Number of edges at this node on the stated topology; repeated from node_vulnerability.csv.
@@ -280,7 +280,7 @@ node_throughput.csv,pipelines_without_flow_data,C,text,"Those it does not. A pip
 node_throughput.csv,throughput_mmscmd,C,MMSCMD,"Sum of gas supplied over the DISTINCT pipelines meeting here; a figure the MIS prints for a merged pair is counted once. NA where no pipeline at this node has a figure -- never 0, because no data is not no gas."
 node_throughput.csv,throughput_basis,C,text,States the counting rule in the file itself.
 node_throughput.csv,provenance_category,C,text,C. Derived from the MIS figures and the edge list.
-throughput_vs_centrality.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+throughput_vs_centrality.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
 throughput_vs_centrality.csv,n_nodes_compared,C,count,Nodes carrying both a betweenness and a throughput. Nodes without a throughput are excluded rather than scored zero.
 throughput_vs_centrality.csv,spearman_rho,C,dimensionless,Rank correlation between betweenness and throughput over those nodes.
 throughput_vs_centrality.csv,kendall_tau_b,C,dimensionless,"The same comparison, less sensitive to ties."
@@ -299,7 +299,7 @@ operations_source_disagreements.csv,hydrotested_length_km,A,km,Hydrotested lengt
 operations_source_disagreements.csv,lowered_length_km,A,km,Lowered length as printed.
 operations_source_disagreements.csv,merged_in_source,A,text,TRUE where the MIS printed one set of figures for two pipelines.
 operations_source_disagreements.csv,merged_with,A,text,"The other pipeline name sharing that figure, or NA."
-operations_source_disagreements.csv,month,A,text,"Month the MIS reports, YYYY-MM."
+operations_source_disagreements.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
 operations_source_disagreements.csv,operating_length_km,A,km,Operating length as printed.
 operations_source_disagreements.csv,pipeline_name_mis,A,text,Pipeline name as the MIS prints it.
 operations_source_disagreements.csv,reason,C,text,"Why the row is here and not in pipeline_operations.csv. Every entry is a disagreement between two PNGRB documents, or a pipeline authorised after the register release this dataset describes."

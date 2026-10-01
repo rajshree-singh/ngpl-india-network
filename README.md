@@ -12,7 +12,7 @@ not about a pipeline (§8.1, §8.5, §8.8).
 
 | | |
 |---|---|
-| Version | 3.0.0 (2026-10-01) |
+| Version | 3.0.0 (2026-10-01, corrected in place the same day — see §13) |
 | DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) — see §11 |
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
 | Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; operational figures for 2 months |
@@ -504,7 +504,7 @@ need them will run. This is a licensing constraint, not an omission; see
 
 | Input | Where it goes | How to get it | What needs it |
 |---|---|---|---|
-| `20251231_NGPL.pdf` | `data_raw/` | `https://www.pngrb.gov.in/data-bank/` — PNGRB's own terms apply | `10_validate_master.py` group 7 (5 of its 44 checks). Without it that script prints `INCOMPLETE`, **which is correct behaviour, not a failure** |
+| `20251231_NGPL.pdf` | `data_raw/` | `https://www.pngrb.gov.in/eng-web/data-bank.html` — PNGRB's own terms apply | `10_validate_master.py` group 7 (5 of its 44 checks). Without it that script prints `INCOMPLETE`, **which is correct behaviour, not a failure** |
 | GeoNames `IN.txt`, `admin1CodesASCII.txt` | `data_raw/external/gazetteer/` | `scripts/00b_fetch_gazetteer.py` downloads both and writes checksums to `SOURCES.md` | steps 04, 04b, 05 |
 | OSM extract | not stored | `scripts/06_survey_osm_pipelines.py` queries Overpass at run time | step 06 only, which is **evidence, never data** (§8.1) |
 
@@ -614,7 +614,17 @@ verify against the public PDF without running the code.
 
 ### Every source used, and what each one contributed
 
-All PNGRB documents come from the same data bank: `https://www.pngrb.gov.in/data-bank/`
+All PNGRB documents are listed on one page, `https://www.pngrb.gov.in/eng-web/data-bank.html`,
+which carries the current releases and the archive alike. Each file is served from
+`https://www.pngrb.gov.in/data-bank/<filename>.pdf`; the two URLs are not
+interchangeable -- the first is the page a reader browses, the second is where the
+files themselves live. Direct URLs, each one opened and checked on 1 October 2026:
+
+| Document | URL |
+|---|---|
+| *PNGRB MIS Report: NGPL*, month of October 2025 | `https://www.pngrb.gov.in/data-bank/20251031-NGPL-MIS-Report.pdf` |
+| *PNGRB MIS Report: NGPL*, month of July 2026 | `https://www.pngrb.gov.in/data-bank/20260731-NGPL-MIS-Report.pdf` |
+| *PNGRB MIS Report: CGD*, month of July 2026 | `https://www.pngrb.gov.in/data-bank/20260731-CGD-MIS.pdf` |
 
 | # | Document or dataset | Publisher | What it gave this dataset |
 |---|---|---|---|
@@ -643,7 +653,7 @@ pdfplumber (ruled-line reading of the MIS tables), pyproj (geodesic lengths).
 **Primary.** Petroleum and Natural Gas Regulatory Board (PNGRB), *Natural Gas
 Pipeline Networks in India — December 2025*. Earlier releases used for
 verification: 2 December 2022, 23 May 2022, 25 June 2021, 27 August 2020, from
-`https://www.pngrb.gov.in/data-bank/`.
+`https://www.pngrb.gov.in/eng-web/data-bank.html`.
 
 **Gazetteer.** GeoNames, `IN.txt` and `admin1CodesASCII.txt`, CC-BY 4.0,
 `https://www.geonames.org/`. Access date and checksums in
@@ -681,7 +691,91 @@ clicks the DOI sees the mismatch immediately. All three creators carry ORCID iDs
 on the Zenodo record; `CITATION.cff` does not yet repeat them, and the field is
 left out rather than filled with a placeholder.
 
-## 12. Change log
+## 12. The operational layer, and what its `month` column means
+
+Four files carry figures the register does not publish: what each pipeline
+actually supplied. They come from a different PNGRB series, the monthly
+*MIS Report: NGPL* issued by the Board's Statistics Division, and two releases
+of it are used — the report titled **month of October 2025** and the report
+titled **month of July 2026**.
+
+### 12.1 The `month` column is the report's name, not a measurement date
+
+This matters and it is easy to get wrong, so it is stated plainly here.
+
+`month` reproduces the month printed in the **title** of the report the row came
+from: `2025-10` and `2026-07`. It identifies the document. It is **not** an
+assertion about the calendar month in which the figures were measured, because
+the regulator states that separately — and does not state it the same way twice:
+
+| Report | Title line | Reference period the same page states |
+|---|---|---|
+| `20251031-NGPL-MIS-Report.pdf` | NATURAL GAS PIPELINES: MONTH OF OCTOBER 2025 | the physical-progress table is headed **(as on SEPTEMBER 2025)**; the two total-length lines above it also say SEPTEMBER 2025 |
+| `20260731-NGPL-MIS-Report.pdf` | NATURAL GAS PIPELINES: MONTH OF JULY 2026 | the table heading carries **no** qualifier; the two total-length lines above it say **as on June 2026** |
+
+The qualifier is not even uniform inside one report: in the October 2025 file,
+page 1 — the page every published row comes from — is headed *as on September
+2025*, while page 7 is headed *as on October 2025*. Both reports label the flow
+column *Monthly Natural Gas Supplied*, so the flow figure is a month's flow; the
+regulator does not say, on the page the figures are printed on, which month that
+is beyond the title.
+
+Every row published here was read from a single page per report: page 1 of the
+October 2025 file and page 3 of the July 2026 file. Nothing in this dataset
+resolves the ambiguity above, and nothing in it should be read as having
+resolved it. A user who needs the measurement month rather than the report name
+must take it from those pages, which is why both direct URLs are in §11.
+
+### 12.2 What the four files hold
+
+| File | Rows | What it is |
+|---|---|---|
+| `pipeline_operations.csv` | 70 | one row per (pipeline, report): gas supplied, determined capacity, utilisation, operating and under-construction length, plus the join that attached it to a `pipeline_id` and the checks that attachment passed |
+| `node_throughput.csv` | 112 | per route point per report: the gas supplied by the **distinct** pipelines meeting there, beside the unweighted betweenness already published for that node |
+| `throughput_vs_centrality.csv` | 2 | the rank agreement between the two, per report |
+| `operations_source_disagreements.csv` | 4 | the MIS rows **not** carried into `pipeline_operations.csv`, each with the reason — three are two PNGRB publications disagreeing about the same pipeline |
+
+Three rules the build refuses to break, all enforced by
+`scripts/21_validate_operations.py`:
+
+- A blank or a dash becomes `NA`, never `0`. A pipeline that is not yet
+  operational supplies no gas; that is not the same as supplying zero.
+- The MIS prints **one** set of figures covering Hazira–Vijaipur–Jagdishpur and
+  Dahej–Vijaipur. That figure is recorded against both identifiers with
+  `is_merged_figure=TRUE` and is never divided between them. At a node where
+  both meet, it is counted once.
+- Throughput is **not** fed to NetworkX as an edge weight: an edge weight there
+  is a distance, so the busiest pipelines would have been treated as the most
+  costly to traverse. The published unweighted betweenness is kept and
+  throughput placed beside it as a second, independent ranking.
+
+## 13. Change log
+
+### 3.0.0 — correction applied in place, 1 October 2026
+
+Zenodo permits the owner of a record to replace its files within 30 days of
+publication, and recommends doing so for minor corrections rather than issuing a
+new version. This record was published on 1 October 2026 and corrected the same
+day under that rule. The DOI is unchanged, and **no published value changed**.
+A copy downloaded before the correction differs from this one in five files and
+in nothing else:
+
+- `month` in the four MIS-derived files had been described as "Month the MIS
+  reports". The source does not support that: each report's title names one month
+  while the physical-progress table states another period, and the two reports do
+  not state it the same way. Rewritten in the data dictionary and documented in
+  §12.1.
+- The data bank was cited as `https://www.pngrb.gov.in/data-bank/`. That path
+  serves the PDF files but returns no page. The listing page is
+  `https://www.pngrb.gov.in/eng-web/data-bank.html`; corrected in README,
+  `CITATION.cff` and `scripts/00a_fetch_source.py`, which had been pointing a
+  fetch at a page that does not exist. Direct file URLs for all three MIS reports
+  added to §11, each one opened and checked.
+- §12 added: the operational layer had been documented only as four lines in the
+  file listing, which is not enough for a reader who has the data and not the
+  paper.
+- `metadata/changelog.csv` grew from 37 rows to 39, recording the two corrections
+  above with their page citations.
 
 Substantive corrections to earlier versions are recorded in
 `metadata/changelog.csv` with file, issue, original value, correction, reason and

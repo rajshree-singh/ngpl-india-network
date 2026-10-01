@@ -58,7 +58,7 @@ references:
     title: "Natural Gas Pipeline Networks in India — December 2025"
     authors:
       - name: "Petroleum and Natural Gas Regulatory Board"
-    url: "https://www.pngrb.gov.in/data-bank/"
+    url: "https://www.pngrb.gov.in/eng-web/data-bank.html"
     year: 2025
     notes: "Primary source. Not redistributed in this repository."
   - type: database
