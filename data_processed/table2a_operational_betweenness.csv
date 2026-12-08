@@ -1,0 +1,10 @@
+node_id,node_name,betweenness_stated,betweenness_drawable,betweenness_operational,degree_operational,is_articulation_operational,provenance_category
+N054,Uran,0.2323,0.1313,0.0552,6,TRUE,C
+N055,Vijaipur,0.1630,0.0000,0.0458,4,TRUE,C
+N014,Dahej,0.1832,0.0754,0.0431,3,TRUE,C
+N013,Dadri,0.0620,0.0013,0.0276,3,TRUE,C
+N025,Hyderabad,0.0943,0.0606,0.0101,2,TRUE,C
+N045,Panvel,0.0943,0.0606,0.0101,2,TRUE,C
+N023,Hazira,0.0215,0.0000,0.0101,2,TRUE,C
+N006,Bawana,0.0215,0.0013,0.0101,2,TRUE,C
+N029,Jhajjar,0.0007,0.0000,0.0007,2,TRUE,C

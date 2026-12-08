@@ -1,0 +1,2 @@
+records_total,records_checked,records_passed,records_failed,records_not_checked,residual_max_pct_points,residual_median_pct_points,residual_p95_pct_points,tolerance_implied_pct_points,tolerance_basis,not_checked_rule,provenance_category
+70,60,60,0,10,2.00,0.20,1.00,2.0,"the widest residual any published row exhibits; the check is designed to catch a row read one column out of place, which breaks the identity by far more than this","a row carrying NA among gas supplied, determined capacity or printed utilisation is recorded as not checked, never as passed",C

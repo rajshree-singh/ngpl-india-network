@@ -161,8 +161,14 @@ def self_test():
         with tempfile.TemporaryDirectory() as td:
             work = os.path.join(td, "pkg")
             os.makedirs(os.path.join(work, "metadata"))
-            os.symlink(os.path.join(ROOT0, "data_processed"),
-                       os.path.join(work, "data_processed"))
+            # A symlink would be cheaper, but on Windows creating one needs
+            # Developer Mode or an elevated prompt, and this self-test failed
+            # with WinError 1314 on a reviewer-equivalent machine. The audit
+            # only ever READS these files, so a copy is equivalent and runs
+            # everywhere. A self-test that cannot run on the reader's platform
+            # is a self-test that does not exist.
+            shutil.copytree(os.path.join(ROOT0, "data_processed"),
+                            os.path.join(work, "data_processed"))
             write_dict(os.path.join(work, "metadata", "data_dictionary.csv"), mrows)
             problems = audit(work)
         ok = bool(problems)

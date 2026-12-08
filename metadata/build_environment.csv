@@ -1,0 +1,33 @@
+item,value,kind,note
+python,3.13.18,interpreter,interpreter on the machine where this script was last run
+platform,Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39,interpreter,operating system and architecture of that machine
+pandas,3.0.5,dependency,version present on that machine
+numpy,2.5.3,dependency,version present on that machine
+pypdf,6.17.0,dependency,version present on that machine
+openpyxl,3.1.5,dependency,version present on that machine
+pyproj,3.8.0,dependency,version present on that machine
+networkx,3.7,dependency,version present on that machine
+scipy,1.18.1,dependency,version present on that machine
+requests,2.34.2,dependency,version present on that machine
+pdfplumber,0.11.10,dependency,version present on that machine
+record_scope,the interpreter and dependency rows above describe the machine on which 32_record_environment.py was last run,scope,"they are regenerated on every run and are not, by themselves, a claim about where this release was produced. The rows below name the machines explicitly"
+geonames_snapshot,IN.txt sha256 prefix 7318d308ae76a52f; admin1CodesASCII.txt sha256 prefix 590651498043f674; retrieved 2026-09-06,scope,"recorded at acquisition time by scripts/00b_fetch_gazetteer.py in data_raw/external/SOURCES.md, which ships with this deposit. The gazetteer itself is not redistributed, so this script records no checksum for it"
+build.platform,Linux-6.18.44-x86_64-with-glibc2.39,build environment,"the machine on which the version 5.0.0 outputs were produced. Files carried forward unchanged from version 3.0.0 were produced earlier, in an environment this record does not cover; metadata/changelog.csv states which files 5.0.0 changed"
+build.python,3.13.18,build environment,CPython
+build.pandas,3.0.5,build environment,version present on that machine
+build.numpy,2.5.3,build environment,version present on that machine
+build.scipy,1.18.1,build environment,version present on that machine
+build.networkx,3.7,build environment,version present on that machine
+build.pyproj,3.8.0,build environment,version present on that machine
+verification.platform,Windows-11-10.0.26300-SP0,independent verification,"a separate machine, different operating system and different library versions from the build, used to check that the package runs outside the environment that produced it"
+verification.python,3.12.0,independent verification,"CPython 3.12.0, MSC v.1935 64 bit (AMD64)"
+verification.pandas,3.1.2,independent verification,version present on that machine
+verification.numpy,2.5.5,independent verification,version present on that machine
+verification.scipy,1.18.1,independent verification,version present on that machine
+verification.networkx,3.7,independent verification,version present on that machine
+verification.pyproj,3.8.0,independent verification,version present on that machine
+verification.date,2026-12-08,independent verification,the date of the run whose results are recorded below
+verification.result,every validator behaved as specified; 71 of 71 mutations caught,independent verification,"11 PASS; 12 PASS 14/14; 13 PASS 15/15; 15 PASS 15/15; 17 PASS 440 columns 8/8; 21 PASS 7/7; 28 PASS 800 assertions 12/12. Run against the released package on 8 December 2026, after check groups V9 and V10 were added to script 28"
+verification.script10,"INCOMPLETE, as designed: 39 passed, 0 failed, 1 group skipped",independent verification,"group 7 verifies row spans against the source PDF, which is not redistributed. The script reports INCOMPLETE and exits non-zero rather than reporting success on a partial run"
+portability_check.platform,"Windows, Python 3.9.4, SciPy 1.6.2",portability check,an older environment used deliberately to test whether the scripts run outside recent library versions
+portability_check.result,two defects found and fixed before release,portability check,"script 17's mutation self-test created a symbolic link, which needs elevated privileges on Windows (WinError 1314), so the self-test could not run; scripts 16, 20 and 21 read the SciPy correlation through a result attribute added in SciPy 1.9, so script 21 could not run at all. Both are fixed and recorded in metadata/changelog.csv. Neither was visible from inside the build environment"

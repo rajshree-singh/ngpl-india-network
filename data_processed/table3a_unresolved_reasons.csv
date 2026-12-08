@@ -1,0 +1,6 @@
+node_name,coordinate_status,gazetteer_matches_in_permitted_states,gazetteer_matches_countrywide,obstacle_kind,obstacle_as_recorded,provenance_category
+Chainsa,unresolved,0,0,name absent from the gazetteer entirely,"UNRESOLVED: 0 gazetteer match(es) for 'Chainsa', none inside ['Delhi', 'Haryana', 'Rajasthan']",C
+Kanai Chhata,unresolved,0,0,name absent from the gazetteer entirely,"UNRESOLVED: 0 gazetteer match(es) for 'Kanai Chhata', none inside ['West Bengal']",C
+Maharajganj,unresolved,0,60,name present in the gazetteer but never inside a permitted state,"UNRESOLVED: 60 gazetteer match(es) for 'Maharajganj', none inside ['Tripura']",C
+Panitar,unresolved,0,0,name absent from the gazetteer entirely,"UNRESOLVED: 0 gazetteer match(es) for 'Panitar', none inside ['West Bengal']",C
+Vijaipur,ambiguous,3,3,"multiple in-state candidates, none corroborated","AMBIGUOUS: 3 in-state matches, none within 25 km of the legacy coordinate. Needs manual review.",C

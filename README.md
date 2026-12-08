@@ -12,10 +12,10 @@ not about a pipeline (§8.1, §8.5, §8.8).
 
 | | |
 |---|---|
-| Version | 3.0.0 (2026-10-01, corrected in place the same day — see §13) |
-| DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) — see §11 |
+| Version | 5.0.0 (2026-12-07) — peer-review revision; see §13 |
+| DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) (concept) — see §11 |
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
-| Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; operational figures for 2 months |
+| Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; **three topologies**; operational figures for 2 months |
 | Spatial reference | EPSG:4326 published; EPSG:7755 for all metric operations |
 | Licence | CC BY 4.0 for data, MIT for code — see §11 |
 
@@ -126,16 +126,32 @@ and the state filter could not reject it. The rule now is:
 
 ### 5.3 Corroboration
 
-40 of 47 resolved nodes were cross-checked against an independent coordinate
-table of unknown provenance, used only to disambiguate and to verify — never as
-a published value.
+**This table is not independent, and the word was withdrawn in 5.0.0.**
+`data_raw/legacy_v0/legacy_node_coordinates.csv` is the authors' own earlier
+working file. Every row's `legacy_source` field reads "v0 tables, provenance
+unknown", and the folder README describes it as coordinates of unknown
+provenance merged from two earlier node tables. Agreement with it is therefore
+**corroboration, not verification**: it is a second reading by the same hands,
+not an external authority. It decides 18 of the 56 coordinates, because it is
+the tie-break wherever more than one in-state candidate exists.
+
+44 of the 51 resolved nodes were compared against it. It is never published as a
+coordinate value.
 
 | | |
 |---|---|
-| median offset | 0.76 km |
-| 90th percentile | 5.32 km |
+| median offset | 0.86 km |
+| 90th percentile | 6.57 km |
 | maximum | 13.35 km (Koottanad) |
 | disagreements > 25 km | **0** |
+
+Across the 18 nodes the table actually decided, agreement runs 0.01 to 12.63 km,
+median 0.83 km — so the 25 km tie-break threshold never came close to binding.
+
+*(The counts and the first two percentiles above were stale in 3.0.0, which read
+"40 of 47", 0.76 km and 5.32 km. They were carried from 2.0.1 and not recomputed
+when four further nodes gained a comparison. Corrected here; see
+`metadata/changelog.csv`.)*
 
 Seven resolved nodes have **no independent corroboration** — Dwarka,
 Hazaribagh, Jammu, Jamnagar, Nellore, Ranchi, Vijayawada. Each matched a unique
@@ -171,6 +187,13 @@ built in it has a true half-width of 4.5–4.9 km varying with latitude, and
 inflates route length by up to 9%.
 
 ## 7. Validation
+
+5.0.0 adds `scripts/28_validate_revision_outputs.py` — **800 assertions in ten
+groups**, with a 10-mutation self-test, gating everything the revision changed.
+Its first group is the important one: it recomputes the two topologies published
+in 3.0.0 and refuses to report anything about the new third topology unless all
+sixteen published values reproduce exactly. A new number from code that cannot
+reproduce the old ones is worthless.
 
 `scripts/10_validate_master.py` — **44 checks in seven groups**, exit code 0 only
 when every check passes *and* no group is skipped.
@@ -462,7 +485,7 @@ data_raw/                                    immutable after ingest
   external/SOURCES.md                        publisher, licence, checksums  COMPLETE
   legacy_v0/                                 superseded versions, preserved COMPLETE
 
-data_processed/                              21 files, 311 columns
+data_processed/                              32 files, 440 columns
   pipeline_master.csv          99 rows, 20 cols, 44/44 checks passing       COMPLETE
   pipeline_topology.csv        37 rows; 27 linear / 10 areal                COMPLETE
   node_candidates.csv          74 waypoint rows, 56 distinct names          COMPLETE
@@ -477,12 +500,14 @@ data_processed/                              21 files, 311 columns
   pipeline_edges.csv           47 edges; 8 published without geometry         COMPLETE
   node_vulnerability.csv       56 nodes; every metric on both graphs, Cat. C   COMPLETE
   edge_criticality.csv         47 edges; bridge status on both graphs          COMPLETE
-  network_summary.csv          2 rows, one per graph                           COMPLETE
+  network_summary.csv          3 rows, one per graph (stated/drawable/operational) COMPLETE
   node_missingness_sensitivity.csv  56 rows; cost of one missing coordinate   COMPLETE
   ranking_agreement.csv        2 rows; stated vs drawable rank agreement      COMPLETE
   pipeline_operations.csv      70 rows; gas supplied and utilisation, 2 months COMPLETE
-  node_throughput.csv          112 rows; throughput meeting at each node      COMPLETE
-  throughput_vs_centrality.csv 2 rows; does shape predict use?                COMPLETE
+  node_incident_gas_supply.csv 112 rows; incident-pipeline supply at each node COMPLETE
+  centrality_vs_incident_supply.csv 2 rows; does structure track reported use? COMPLETE
+  operations_reporting_groups.csv 68 rows; deduplicated, safe to sum          COMPLETE
+  table2a_operational_betweenness.csv 9 rows; betweenness on all three graphs COMPLETE
   operations_source_disagreements.csv  4 rows; where PNGRB documents differ   COMPLETE
 
 gis/
@@ -671,15 +696,17 @@ licence does *not* cover, are in `LICENSE-DATA.md` and `LICENSE`.
 
 > R. Singh, I. Naqvi, P. Jain, ngpl-india-network: a provenance-separated
 > reconstruction of India's authorised natural gas transmission network,
-> Zenodo, version 3.0.0, 2026. https://doi.org/10.5281/zenodo.23077809
+> Zenodo, version 5.0.0, 2026. https://doi.org/10.5281/zenodo.24966861
 
 Zenodo also mints a **concept DOI**, `10.5281/zenodo.22810050`, which always
 resolves to the newest version. Cite the version DOI above in anything that
 quotes a figure or a file size from this record, because those change between
 versions; the concept DOI is for pointing a reader at "the dataset" in general.
-Earlier versions remain published and citable: 2.0.1 is
-`10.5281/zenodo.22961485`, 2 is `10.5281/zenodo.22879173` and 1 is
-`10.5281/zenodo.22810051`.
+Earlier versions remain published and citable: 3.0.0 is
+`10.5281/zenodo.23077809`, 2.0.1 is `10.5281/zenodo.22961485`, 2 is
+`10.5281/zenodo.22879173` and 1 is `10.5281/zenodo.22810051`. Version 4.0.0,
+`10.5281/zenodo.23276273`, holds an additions archive only and is not a complete
+release; 5.0.0 supersedes it.
 
 `CITATION.cff` carries the same information in machine-readable form; GitHub and
 Zenodo both read it. **The creator list must be identical in three places: the
@@ -690,6 +717,17 @@ Noida. If one changes, change all three in the same sitting — a reader who
 clicks the DOI sees the mismatch immediately. All three creators carry ORCID iDs
 on the Zenodo record; `CITATION.cff` does not yet repeat them, and the field is
 left out rather than filled with a placeholder.
+
+**The accompanying article has four authors; this dataset has three, and that is
+deliberate.** A dataset credits the people who made the dataset. Lakshay Saini
+contributed to the article — the CRediT statement records writing, review and
+editing and project administration, the latter being the corresponding-author
+role — and not to the transcription, geocoding, graph
+construction or validation published here, so he appears on the Zenodo record as
+a contributor rather than a creator. A paper and the dataset it describes may legitimately
+carry different author lists; the article's CRediT statement is what records each
+person's contribution to the article. This is written down so that nobody has to
+infer it from the difference between the two lists.
 
 ## 12. The operational layer, and what its `month` column means
 
@@ -731,8 +769,9 @@ must take it from those pages, which is why both direct URLs are in §11.
 | File | Rows | What it is |
 |---|---|---|
 | `pipeline_operations.csv` | 70 | one row per (pipeline, report): gas supplied, determined capacity, utilisation, operating and under-construction length, plus the join that attached it to a `pipeline_id` and the checks that attachment passed |
-| `node_throughput.csv` | 112 | per route point per report: the gas supplied by the **distinct** pipelines meeting there, beside the unweighted betweenness already published for that node |
-| `throughput_vs_centrality.csv` | 2 | the rank agreement between the two, per report |
+| `node_incident_gas_supply.csv` | 112 | per route point per report: the gas supplied by the **distinct** pipelines meeting there, the count of incident pipelines with and without a figure, the completeness status, and the unweighted betweenness already published for that node. An attribute of the pipelines meeting there, **not** a flow through the point, and **not** safe to sum across nodes |
+| `centrality_vs_incident_supply.csv` | 2 | the rank agreement between the two, per report. A comparison, not a validation of either |
+| `operations_reporting_groups.csv` | 68 | the same figures deduplicated to one row per reporting group per month, in which each printed figure appears exactly once and which **is** safe to sum |
 | `operations_source_disagreements.csv` | 4 | the MIS rows **not** carried into `pipeline_operations.csv`, each with the reason — three are two PNGRB publications disagreeing about the same pipeline |
 
 Three rules the build refuses to break, all enforced by
@@ -750,6 +789,99 @@ Three rules the build refuses to break, all enforced by
   throughput placed beside it as a second, independent ranking.
 
 ## 13. Change log
+
+### 5.0.0 — peer-review revision, 7 December 2026
+
+Revision of DIB-D-26-02682 in response to four referee reports. Fourteen
+changes, each recorded as a row in `metadata/changelog.csv` naming the reviewer
+point behind it (`metadata/changelog.csv` grows from 39 rows to 63). **No value published in 3.0.0 was altered**; columns and files were
+added, one column was renamed, and one table was corrected.
+
+- **A third topology.** 3.0.0 reported two graphs, `stated` (47 edges) and
+  `drawable` (39 edges). Both mix pipelines in service with pipelines still being
+  built, so both describe the network India has *authorised*, not the one it is
+  *operating*. `operational` is added over the 21 edges whose pipeline the
+  register records as Operational, keeping all 56 nodes so the three are
+  comparable. It has **36 components against 10**, a largest component of **17
+  against 34**, and **141 reachable pairs against 579**. Thirty-two of the 56
+  route points have no operational edge at all, and 18 of the 21 operational
+  edges are bridges.
+- **`metric_certainty` renamed** `stability_under_coordinate_missingness`, values
+  `stable` / `unstable`. Agreement between two graphs built from the same
+  incomplete source is not physical accuracy; it shows only that the five missing
+  coordinates do not move a node. No node changed side — still 27 and 29.
+- **`15_validate_vulnerability.py` repaired.** The script still read
+  `metric_certainty` after that column was renamed, so it raised
+  `AttributeError` on the dataset it validates; and its check V-05 required
+  `network_summary.csv` to hold exactly `stated` and `drawable`, so it failed
+  once the operational row was added. Both were found while drafting the revised
+  manuscript, after the other revision outputs had been validated. The rename
+  check now reads the new column, and V-05 requires the two graphs it compares to
+  be **present** rather than to be the only ones, with a new V-05b requiring graph
+  names to be unique. The script runs 50 checks and catches 15 of 15 mutations.
+  The lesson is recorded here because it is the same failure as the throughput
+  rename, where scripts 20 and 21 were updated: a rename is not complete until
+  every script that reads the old name has been **re-run**, not merely reviewed.
+- **Two portability defects fixed, found by running the validators on a
+  reviewer-equivalent machine** (Windows 10, Python 3.9.4, SciPy 1.6.2) rather
+  than only in the environment that built the release. Script 17's mutation
+  self-test used `os.symlink`, which needs Developer Mode on Windows and raised
+  `WinError 1314`, so the self-test could not run; it now copies instead.
+  Scripts 16, 20 and 21 read the SciPy correlation through the named result
+  attribute, added in SciPy 1.9, so script 21 raised `AttributeError` and could
+  not run at all on SciPy 1.6; they now index the result, which every version
+  supports and which returns bit-identical values. Reviewer point 7.14 asks for
+  a reproducible package: a validator that only runs on recent libraries does
+  not meet that, and neither defect was visible from inside the build
+  environment.
+- **The suite was verified on an independent machine.** Windows 11, Python
+  3.12.0, pandas 3.1.2, SciPy 1.18.1, NetworkX 3.7 — a different operating
+  system and different library versions from the machine that built the release.
+  Every validator passed and all **71 of 71** mutations were caught: 12 (14/14),
+  13 (15/15), 15 (15/15), 17 (8/8), 21 (7/7), 28 (12/12, 800 assertions). Script
+  10 was not run there; it needs the source PDF, which is not redistributed.
+  Versions for both machines are in `metadata/build_environment.csv`.
+- **Table 3 corrected.** The published version covered 41 of 56 route points and
+  reported the error profile of the most-populous rule, which §5.2 says was
+  rejected, under a caption describing the rule that was used. Recomputed over
+  all 56: zero candidates 4, exactly one 33, more than one 19.
+- **"Independent coordinate table" withdrawn** — see §5.3.
+- **`reporting_group_id`** added to `pipeline_operations.csv`, with
+  `operations_reporting_groups.csv` beside it. Summing the pipeline file
+  double-counts the merged MIS figure: 662.40 MMSCMD against a correct 501.50.
+- **Utilisation tolerance stated**: 70 records, 60 passed, 0 failed, 10 not
+  checked; residual median 0.20, maximum 2.00 percentage points.
+- **Centroid sensitivity bounded** for the sinuosity flag — 5 of 21 assessable
+  pipelines could flip at ±3.6 km. The state-coverage half is **not** assessed,
+  because it needs a state-boundary layer this dataset does not ship.
+- **Register changes published** as two machine-readable tables, with all five
+  arithmetic closures verified.
+- **Dependency versions.** `requirements.txt` previously declined to pin and
+  claimed the package recorded the versions used; nothing in it did. It now
+  points at `metadata/build_environment.csv`, written by
+  `scripts/32_record_environment.py` on the machine that builds the release.
+- **"Throughput" renamed.** The figure attached to a place is the sum of the gas
+  supplied by the pipelines *incident on* it, not a flow measured *through* it;
+  no published source states the flow in any one segment. `node_throughput.csv`
+  becomes `node_incident_gas_supply.csv` and `throughput_vs_centrality.csv`
+  becomes `centrality_vs_incident_supply.csv`; `throughput_mmscmd` becomes
+  `incident_pipeline_gas_supply_mmscmd`. **No value changed** — 112 rows, 18 NA
+  before and after. The definition now travels with the data: for a place *v* in
+  month *m*, the figure is the sum over the DISTINCT pipelines naming *v* of the
+  gas each supplied, counting a pipeline once however many of its edges touch
+  *v*, counting a merged pair's figure once, and taking NA where no incident
+  pipeline has a printed figure. It is an upper bound on what could pass through
+  *v* only if every incident pipeline's entire reported supply did so.
+- **Non-linear authorisations tested, not just described.** Three pipelines carry
+  a note saying the printed route order is not a single traversal: 17.03 (a
+  merged authorisation), 17.20 (a branching line) and **17.11** (two segments,
+  sharing 17.03's length and capacity cell) — the third was not named in the
+  earlier text. Excluding their inferred adjacency **does change the published
+  measures materially**: dropping 17.03 alone loses 41% of reachable pairs,
+  17.20 alone 32%, and all three together **71%**, with the betweenness ranking
+  falling to a Spearman correlation of 0.73 against the published one and only
+  five of the published top ten surviving. Reported in
+  `nonlinear_exclusion_test.csv`.
 
 ### 3.0.0 — correction applied in place, 1 October 2026
 

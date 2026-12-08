@@ -1,3 +1,4 @@
 graph,definition,n_nodes,n_edges,n_components,largest_component,reachable_pairs,n_articulation_points,n_bridges,mean_degree,provenance_category
 stated,all edges the register's pipeline names imply,56,47,10,34,579,27,44,1.679,C
 drawable,only edges whose endpoints both have coordinates,56,39,17,24,300,23,39,1.393,C
+operational,only edges belonging to pipelines the register records as Operational; under-construction pipelines excluded,56,21,36,17,141,9,18,0.75,C

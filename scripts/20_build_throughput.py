@@ -5,29 +5,29 @@
 
 WHAT IS AND IS NOT CLAIMED
   The MIS reports gas supplied PER PIPELINE, for a month. It does not report
-  flow per segment. So a pipeline's throughput is attached to each of its edges
+  flow per segment. So a pipeline's reported supply is attached to each of its edges
   as a PIPELINE-LEVEL ATTRIBUTE INHERITED BY ITS EDGES -- never as the flow in
-  that segment, which nobody has published. A node's throughput is then the sum
+  that segment, which nobody has published. A node's incident gas supply is the sum
   over the distinct pipelines meeting at it; a pipeline is counted once at a
   node however many of its edges touch it.
 
 WHY NOT WEIGHTED BETWEENNESS
   In NetworkX an edge weight is a DISTANCE: a larger weight makes a path less
-  attractive. Feeding throughput in as a weight would therefore treat the
+  attractive. Feeding incident supply in as a weight would therefore treat the
   busiest pipelines as the most costly to traverse, which is the opposite of
   what a reader would assume. Rather than invert the figures and hope the
   reader follows, this script keeps the published unweighted betweenness and
-  puts throughput beside it as a second, independent ranking. The question --
+  puts incident supply beside it as a second, independent ranking. The question --
   do the two agree? -- is then answered by rank correlation, the same way
   16_missing_node_sensitivity.py compares rankings.
 
   Spearman rho and Kendall tau-b are computed over the nodes that have a
-  throughput figure. A node whose pipelines have no flow data gets NA, never 0:
+  supply figure. A node whose pipelines have no flow data gets NA, never 0:
   no data is not no gas.
 
 Outputs
-  node_throughput.csv   per node per month: throughput, betweenness, both ranks
-  throughput_vs_centrality.csv  the rank agreement, per month
+  node_incident_gas_supply.csv   per node per month: incident gas supply, betweenness, both ranks
+  centrality_vs_incident_supply.csv  the rank agreement, per month
 """
 import csv, os, sys
 from collections import defaultdict
@@ -86,38 +86,40 @@ for month in months:
             "pipelines_at_node": ";".join(sorted(ps)) or "NA",
             "pipelines_with_flow_data": ";".join(have) or "NA",
             "pipelines_without_flow_data": ";".join(miss) or "NA",
-            "throughput_mmscmd": f"{total:.2f}" if have else "NA",
-            "throughput_basis": ("sum over distinct pipelines meeting here; a figure "
+            "incident_pipeline_gas_supply_mmscmd": f"{total:.2f}" if have else "NA",
+            "aggregation_basis": ("sum over distinct pipelines meeting here; a figure "
                                  "the MIS prints for a merged pair is counted once"),
             "provenance_category": "C",
         })
 
     # rank agreement, over nodes that have both numbers
-    sub = [r for r in rows if r["month"] == month and r["throughput_mmscmd"] != "NA"]
+    sub = [r for r in rows if r["month"] == month and r["incident_pipeline_gas_supply_mmscmd"] != "NA"]
     x = [float(r["betweenness_stated"]) for r in sub]
-    y = [float(r["throughput_mmscmd"]) for r in sub]
+    y = [float(r["incident_pipeline_gas_supply_mmscmd"]) for r in sub]
     if len(sub) > 2:
-        rho = spearmanr(x, y).statistic
-        tau = kendalltau(x, y, variant="b").statistic
+        # Indexing works on every SciPy version; the named attribute form
+        # needs SciPy 1.9 or newer.
+        rho = spearmanr(x, y)[0]
+        tau = kendalltau(x, y, variant="b")[0]
         topb = {r["node_id"] for r in sorted(sub, key=lambda r: -float(r["betweenness_stated"]))[:5]}
-        topt = {r["node_id"] for r in sorted(sub, key=lambda r: -float(r["throughput_mmscmd"]))[:5]}
+        topt = {r["node_id"] for r in sorted(sub, key=lambda r: -float(r["incident_pipeline_gas_supply_mmscmd"]))[:5]}
         summary.append({"month": month, "n_nodes_compared": len(sub),
                         "spearman_rho": f"{rho:.4f}", "kendall_tau_b": f"{tau:.4f}",
                         "top5_shared": len(topb & topt),
                         "top5_by_betweenness": ";".join(sorted(name[i] for i in topb)),
-                        "top5_by_throughput": ";".join(sorted(name[i] for i in topt)),
+                        "top5_by_incident_supply": ";".join(sorted(name[i] for i in topt)),
                         "provenance_category": "C"})
 
 os.makedirs(OUT, exist_ok=True)
-with open(os.path.join(OUT, "node_throughput.csv"), "w", encoding="utf-8", newline="") as f:
+with open(os.path.join(OUT, "node_incident_gas_supply.csv"), "w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-with open(os.path.join(OUT, "throughput_vs_centrality.csv"), "w", encoding="utf-8", newline="") as f:
+with open(os.path.join(OUT, "centrality_vs_incident_supply.csv"), "w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(summary[0])); w.writeheader(); w.writerows(summary)
 
-print(f"node_throughput.csv: {len(rows)} rows ({len(months)} months x {len(name)} nodes)")
+print(f"node_incident_gas_supply.csv: {len(rows)} rows ({len(months)} months x {len(name)} nodes)")
 for s in summary:
-    print(f"\n  {s['month']}: {s['n_nodes_compared']} nodes have both a betweenness and a throughput")
+    print(f"\n  {s['month']}: {s['n_nodes_compared']} nodes have both a betweenness and an incident supply")
     print(f"    Spearman rho {s['spearman_rho']}   Kendall tau-b {s['kendall_tau_b']}"
           f"   top-5 overlap {s['top5_shared']}/5")
     print(f"    most central:     {s['top5_by_betweenness']}")
-    print(f"    highest throughput: {s['top5_by_throughput']}")
+    print(f"    highest incident supply: {s['top5_by_incident_supply']}")

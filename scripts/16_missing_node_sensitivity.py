@@ -83,8 +83,11 @@ for v in N:
     Bv = bc(graph(edges, drop=v))
     others = [n for n in N if n != v]
     x = [B0[n] for n in others]; y = [Bv[n] for n in others]
-    rho = spearmanr(x, y).statistic
-    tau = kendalltau(x, y, variant="b").statistic
+    # The named result attribute was only added in SciPy 1.9. Indexing the
+    # result works in every SciPy version and returns the same number; a
+    # reviewer on SciPy 1.6 hit AttributeError on the attribute form.
+    rho = spearmanr(x, y)[0]
+    tau = kendalltau(x, y, variant="b")[0]
     t0 = top(B0, 5, exclude={v}); tv = top(Bv, 5, exclude={v})
     mass = 1 - sum(y) / sum(x) if sum(x) > 0 else 0.0
     rows.append({
@@ -114,7 +117,7 @@ Bd = bc(graph(drawable))
 loc = [n for n in N if status[n] == "resolved"]
 def agree(ids):
     x = [B0[n] for n in ids]; y = [Bd[n] for n in ids]
-    return spearmanr(x, y).statistic, kendalltau(x, y, variant="b").statistic
+    return spearmanr(x, y)[0], kendalltau(x, y, variant="b")[0]
 r_all, t_all = agree(N); r_loc, t_loc = agree(loc)
 summ = [
   {"comparison":"stated vs drawable, all 56 nodes","n_nodes":56,

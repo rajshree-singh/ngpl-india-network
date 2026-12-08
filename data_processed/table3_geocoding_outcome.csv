@@ -1,0 +1,5 @@
+candidate_entries_in_permitted_states,route_points,coordinate_assigned,recorded_ambiguous,no_coordinate,compared_against_working_table,largest_disagreement_km,median_disagreement_km,disagreements_over_25km,provenance_category
+Zero,4,0,0,4,0,NA,NA,0,C
+Exactly one,33,33,0,0,26,13.35,0.95,0,C
+More than one,19,18,1,1,18,12.63,1.05,0,C
+Total,56,51,1,5,44,13.35,0.95,0,C

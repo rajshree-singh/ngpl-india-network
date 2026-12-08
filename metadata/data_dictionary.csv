@@ -1,32 +1,62 @@
 file,column,provenance_category,unit,description
-pipeline_master.csv,pipeline_id,A,text,"PL Unique ID exactly as printed in the register, e.g. 17.03.NGPL. Primary key."
-pipeline_master.csv,pipeline_name,A,text,Pipeline name verbatim. For Common Carrier pipelines this is also the ONLY source of route points (README s4).
-pipeline_master.csv,pipeline_category,A,text,"Common Carrier / Tie-in / Dedicated, from which register table the row came."
-pipeline_master.csv,status,A,text,"Operational / Under Construction, from the register table."
-pipeline_master.csv,authorization_regulation,A,text,Regulation under which authorized; Section 42 rows noted.
-pipeline_master.csv,operator_code,A,text,Short operator code. Glossary in 01_build_pipeline_master.py.
-pipeline_master.csv,operator_name,A,text,Authorized entity verbatim. Two rows inherit a merged PDF cell; see notes.
-pipeline_master.csv,authorization_date,A,date,Date of authorization as printed. NA where the register leaves it blank.
-pipeline_master.csv,authorized_length_km,A,km,Authorized length. Sums reproduce the register's page-1 subtotals.
-pipeline_master.csv,operating_length_km,A,km,"Operating length. 17.18 is a genuine measured 0, annotated in notes; not a missing value."
-pipeline_master.csv,under_construction_km,A,km,"Under-construction length, carried separately and never merged into the others."
-pipeline_master.csv,capacity_mmscmd,A,MMSCMD,"Design capacity, parsed. NA where the register gives no single number."
-pipeline_master.csv,capacity_verbatim,A,text,"Capacity cell exactly as printed, retained because several are ranges or footnoted."
-pipeline_master.csv,target_completion,A,text,"Target completion for under-construction rows, verbatim."
-pipeline_master.csv,states_covered_verbatim,A,text,States/UTs exactly as printed. NOT split and NOT counted here - use ngpl_paths.normalise_states().
-pipeline_master.csv,pdf_table,A,text,Which of the register's 9 tables this row came from.
-pipeline_master.csv,pdf_row,A,integer,"Row number within that table, for row-span verification."
-pipeline_master.csv,source_document,A,text,"Source file name, 20251231_NGPL.pdf."
-pipeline_master.csv,in_graph_scope,A,boolean,"TRUE for the 37 Common Carrier pipelines. Rule stated in README s3, not a judgement call."
-pipeline_master.csv,notes,A,text,"Per-row caveats: merged cells, shared length cells, measured zeros."
-pipeline_topology.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
-pipeline_topology.csv,pipeline_name,A,text,Copied from the master for readability.
-pipeline_topology.csv,topology_class,A,text,"linear (route named) or areal (service area named). Listed explicitly, not regex-derived."
-pipeline_topology.csv,n_waypoints_stated,A,count,Number of route points the pipeline's own name states. 0 for areal.
-pipeline_topology.csv,in_graph_v1,A,boolean,TRUE for the 27 linear pipelines forming the v1 graph.
-pipeline_topology.csv,waypoint_sequence,A,text,"Waypoints in printed order, ' -> ' separated."
-pipeline_topology.csv,waypoint_source,A,text,Always the pipeline name; the register states route points nowhere else.
-pipeline_topology.csv,topology_note,A,text,"Why a name was read the way it was, or why the pipeline is areal."
+centrality_vs_incident_supply.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
+centrality_vs_incident_supply.csv,n_nodes_compared,C,count,Nodes carrying both a betweenness and a throughput. Nodes without a throughput are excluded rather than scored zero.
+centrality_vs_incident_supply.csv,spearman_rho,C,dimensionless,Rank correlation between betweenness and throughput over those nodes.
+centrality_vs_incident_supply.csv,kendall_tau_b,C,dimensionless,"The same comparison, less sensitive to ties."
+centrality_vs_incident_supply.csv,top5_shared,C,count,How many nodes appear in both the five highest by betweenness and the five highest by throughput.
+centrality_vs_incident_supply.csv,top5_by_betweenness,C,text,"Those five node names, by betweenness."
+centrality_vs_incident_supply.csv,top5_by_incident_supply,C,text,The five places highest by aggregate incident-pipeline gas supply. Renamed from top5_by_throughput in 5.0.0.
+centrality_vs_incident_supply.csv,provenance_category,C,text,C.
+centroid_sensitivity_sinuosity.csv,pipeline_id,A,text,PL Unique ID.
+centroid_sensitivity_sinuosity.csv,pipeline_name,A,text,Register pipeline name.
+centroid_sensitivity_sinuosity.csv,topology_class,A,text,linear or areal.
+centroid_sensitivity_sinuosity.csv,n_segments,C,count,Drawable segments contributing a straight-line length.
+centroid_sensitivity_sinuosity.csv,straight_line_km,B,km,Published straight-line total through the located named points.
+centroid_sensitivity_sinuosity.csv,authorized_length_km,A,km,Authorised length as printed in the register.
+centroid_sensitivity_sinuosity.csv,ratio_published,C,ratio,"Authorised length divided by straight-line length, as published."
+centroid_sensitivity_sinuosity.csv,ratio_min_bound,C,ratio,Lowest ratio consistent with every centroid being displaced by up to the stated offset.
+centroid_sensitivity_sinuosity.csv,ratio_max_bound,C,ratio,Highest such ratio.
+centroid_sensitivity_sinuosity.csv,flag_published,C,text,sinuosity_flag as published in route_status.csv.
+centroid_sensitivity_sinuosity.csv,flag_could_change,C,TRUE/FALSE/NOT_ASSESSED,"Whether the 1.6 threshold falls inside the bound, so the flag is not robust to centroid displacement."
+centroid_sensitivity_sinuosity.csv,reason,C,text,How the bound is constructed.
+centroid_sensitivity_sinuosity.csv,offset_km,C,km,"Displacement bound assumed, 3.6 km, the largest facility offset observed in the OpenStreetMap comparison."
+centroid_sensitivity_sinuosity.csv,provenance_category,C,text,"C. A bound, not a simulation; no coordinate is moved in any published file."
+centroid_sensitivity_state_coverage.csv,pipeline_id,A,text,PL Unique ID.
+centroid_sensitivity_state_coverage.csv,pipeline_name,A,text,Register pipeline name.
+centroid_sensitivity_state_coverage.csv,coverage_verdict,C,text,coverage_verdict as published in pipeline_state_coverage.csv.
+centroid_sensitivity_state_coverage.csv,n_nodes,C,count,Named route points on this pipeline.
+centroid_sensitivity_state_coverage.csv,n_nodes_unresolved,C,count,Route points without a coordinate.
+centroid_sensitivity_state_coverage.csv,n_states_register,A,count,States the register lists for this pipeline.
+centroid_sensitivity_state_coverage.csv,n_states_reached,C,count,States containing at least one located route point.
+centroid_sensitivity_state_coverage.csv,verdict_depends_on_node_state,C,TRUE/FALSE,"Whether the verdict is decided by which state a located node falls in, and so could move if a node crossed a boundary."
+centroid_sensitivity_state_coverage.csv,assessable_from_this_dataset,C,FALSE,"Always FALSE: deciding a border crossing needs a state-boundary polygon layer, which this dataset does not ship."
+centroid_sensitivity_state_coverage.csv,reason,C,text,Why the question cannot be answered from the deposit.
+centroid_sensitivity_state_coverage.csv,offset_km,C,km,Displacement bound the question is posed at.
+centroid_sensitivity_state_coverage.csv,provenance_category,C,text,C.
+edge_criticality.csv,edge_id,A,text,Foreign key to pipeline_edges.csv.
+edge_criticality.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
+edge_criticality.csv,from_node_id,A,text,Foreign key to pipeline_nodes.csv.
+edge_criticality.csv,from_node_name,A,text,Route point at one end.
+edge_criticality.csv,to_node_id,A,text,Foreign key to pipeline_nodes.csv.
+edge_criticality.csv,to_node_name,A,text,Route point at the other end.
+edge_criticality.csv,geometry_available,B,boolean,FALSE where an endpoint has no coordinate.
+edge_criticality.csv,length_km,B,km,Copied from pipeline_edges.csv. Literal 'NA' where no geometry.
+edge_criticality.csv,is_bridge_stated,C,boolean,TRUE if cutting this one segment disconnects part of the register's topology.
+edge_criticality.csv,is_bridge_drawable,C,boolean,"Same over the drawable topology. Literal 'NA' where the edge has no geometry — never FALSE, which would imply it was tested."
+edge_criticality.csv,bridge_meaning,C,text,"Plain-language statement of what a bridge is, carried per row."
+edge_criticality.csv,interconnection_basis,C,text,As in node_vulnerability.csv.
+edge_criticality.csv,provenance_category,C,text,C.
+network_summary.csv,graph,C,text,'stated' or 'drawable'.
+network_summary.csv,definition,C,text,Which edges this row's graph contains. Never blank.
+network_summary.csv,n_nodes,C,count,"All 56 named nodes, including unlocated ones."
+network_summary.csv,n_edges,C,count,"47 stated, 39 drawable."
+network_summary.csv,n_components,C,count,"Connected components. The drawable count is higher because of missing coordinates, NOT because the network is more fragmented."
+network_summary.csv,largest_component,C,count,Nodes in the biggest component.
+network_summary.csv,reachable_pairs,C,count,Unordered node pairs that can reach each other.
+network_summary.csv,n_articulation_points,C,count,Nodes whose removal splits the graph.
+network_summary.csv,n_bridges,C,count,Edges whose removal splits the graph. 44 of 47 on the stated graph — the network is very nearly a tree.
+network_summary.csv,mean_degree,C,edges/node,2 x edges / nodes.
+network_summary.csv,provenance_category,C,text,C.
 node_candidates.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
 node_candidates.csv,seq,A,integer,Position of this waypoint in the printed name. Gives segment ordering.
 node_candidates.csv,node_name,A,text,Waypoint name as printed in the pipeline title.
@@ -41,25 +71,6 @@ node_candidates.csv,coordinate_accuracy,B,text,NOT_SOURCED at this stage.
 node_candidates.csv,coordinate_date,B,date,Empty at this stage.
 node_candidates.csv,name_source,A,text,"Citation for the name, including external sources where a reading needed one."
 node_candidates.csv,provenance_category,A,text,A - the name is source-derived.
-pipeline_nodes.csv,node_id,A,text,"Stable published identifier N001-N056, assigned over ALL names alphabetically. Resolving a node later must never renumber the others."
-pipeline_nodes.csv,node_name,A,text,Name as printed in a pipeline title.
-pipeline_nodes.csv,node_class,C,text,"Interconnection if named by 2+ pipelines, else Terminal or IntermediateRoutePoint. Derived, reproducible."
-pipeline_nodes.csv,facility_type,A,text,"UNKNOWN - the register names the place, not the facility."
-pipeline_nodes.csv,state_ut,B,text,"State of the matched gazetteer entry, constrained to a state the pipeline is recorded as crossing."
-pipeline_nodes.csv,latitude,B,degrees (EPSG:4326),"Settlement centroid, NOT a facility location. Empty where unresolved - never 0."
-pipeline_nodes.csv,longitude,B,degrees (EPSG:4326),"Settlement centroid, NOT a facility location. Empty where unresolved - never 0."
-pipeline_nodes.csv,coordinate_status,B,text,resolved / ambiguous / unresolved. Exhaustive; drives the gap logic in step 6.
-pipeline_nodes.csv,coordinate_source,B,text,"GeoNames IN.txt, or UNRESOLVED."
-pipeline_nodes.csv,coordinate_method,B,text,Which matching tier and rule produced the match.
-pipeline_nodes.csv,coordinate_accuracy,B,text,What kind of object the coordinate is. Always says centroid where it is one.
-pipeline_nodes.csv,coordinate_date,B,date,Gazetteer access date.
-pipeline_nodes.csv,name_provenance,A,text,"A - pipeline name, PNGRB register."
-pipeline_nodes.csv,coordinate_provenance,B,text,"B - GeoNames gazetteer, state-constrained."
-pipeline_nodes.csv,pipelines,A,text,Semicolon list of pipelines naming this node.
-pipeline_nodes.csv,n_pipelines,C,count,Length of that list.
-pipeline_nodes.csv,roles,A,text,Semicolon list of roles this node plays.
-pipeline_nodes.csv,legacy_delta_km,B,km,"Distance to an independent coordinate of unknown provenance. Corroboration only, never a published value. Recomputed by the validator, never trusted as stored."
-pipeline_nodes.csv,status,B,text,Human-readable outcome including candidate counts.
 node_geocode_review.csv,node_id,A,text,"Stable published identifier N001-N056, assigned over ALL names alphabetically. Resolving a node later must never renumber the others."
 node_geocode_review.csv,node_name,A,text,Name as printed in a pipeline title.
 node_geocode_review.csv,gazetteer_name,B,text,Name of the matched GeoNames entry. Differs from node_name where the gazetteer spells the place differently; alias_note records why the entry is still the right place.
@@ -86,6 +97,288 @@ node_geocode_review.csv,facility_type,A,text,"UNKNOWN - the register names the p
 node_geocode_review.csv,coordinate_status,B,text,resolved / ambiguous / unresolved. Exhaustive; drives the gap logic in step 6.
 node_geocode_review.csv,name_provenance,A,text,"A - pipeline name, PNGRB register."
 node_geocode_review.csv,coordinate_provenance,B,text,"B - GeoNames gazetteer, state-constrained."
+node_incident_gas_supply.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
+node_incident_gas_supply.csv,node_id,A,text,"Route point, as in pipeline_nodes.csv."
+node_incident_gas_supply.csv,node_name,A,text,Name as the register prints it.
+node_incident_gas_supply.csv,degree_stated,C,count,Number of edges at this node on the stated topology; repeated from node_vulnerability.csv.
+node_incident_gas_supply.csv,betweenness_stated,C,dimensionless,Normalised unweighted betweenness on the stated topology; repeated from node_vulnerability.csv so the two rankings sit side by side.
+node_incident_gas_supply.csv,pipelines_at_node,A,text,Semicolon list of the pipelines meeting here.
+node_incident_gas_supply.csv,pipelines_with_flow_data,C,text,"Those of them the MIS reports a gas-supplied figure for, in this month."
+node_incident_gas_supply.csv,pipelines_without_flow_data,C,text,"Those it does not. A pipeline is listed here when the MIS prints no figure, not when it printed zero."
+node_incident_gas_supply.csv,incident_pipeline_gas_supply_mmscmd,C,MMSCMD,"Sum over the DISTINCT pipelines incident on this place of the gas each supplied in this month. A pipeline is counted once however many of its edges touch the place, and a figure the MIS prints for a merged pair is counted once. NA, never 0, where no incident pipeline has a printed figure. This is NOT a measured flow through the place, nor an injection, withdrawal or transit volume: no published source states the flow in any one segment. It is an upper bound on what could pass through the place only if every incident pipeline's entire reported supply did so. Renamed from throughput_mmscmd in 5.0.0."
+node_incident_gas_supply.csv,aggregation_basis,C,text,"How the figure was aggregated, and the statement that it is not a measured flow. Renamed from throughput_basis in 5.0.0."
+node_incident_gas_supply.csv,provenance_category,C,text,C. Derived from the MIS figures and the edge list.
+node_missingness_sensitivity.csv,distortion_rank,C,rank,"Rank of the node by spearman_rho_if_missing, ascending; 1 = its missing location would most change the order of the other nodes"
+node_missingness_sensitivity.csv,node_id,A,,"Node identifier, as in pipeline_nodes.csv"
+node_missingness_sensitivity.csv,node_name,A,,Route-point name as printed in the register
+node_missingness_sensitivity.csv,coordinate_status,B,,"resolved / ambiguous / unresolved, as in pipeline_nodes.csv"
+node_missingness_sensitivity.csv,degree_stated,C,edges,Degree of the node on G_stated (all 47 edges)
+node_missingness_sensitivity.csv,betweenness_stated,C,dimensionless,Normalised unweighted betweenness on G_stated
+node_missingness_sensitivity.csv,spearman_rho_if_missing,C,dimensionless,Spearman rank correlation between the other 55 nodes' betweenness on G_stated and on G_stated with this node's edges removed
+node_missingness_sensitivity.csv,kendall_tau_b_if_missing,C,dimensionless,"As spearman_rho_if_missing, using Kendall tau-b"
+node_missingness_sensitivity.csv,top5_retained_if_missing,C,count (0-5),"Of the five most central other nodes on G_stated, how many remain in the top five when this node's edges are removed"
+node_missingness_sensitivity.csv,betweenness_mass_lost_if_missing,C,fraction,1 - (sum of the other nodes' betweenness with this node's edges removed) / (sum on G_stated)
+node_missingness_sensitivity.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
+node_vulnerability.csv,node_id,A,text,Foreign key to pipeline_nodes.csv.
+node_vulnerability.csv,node_name,A,text,Route point as printed in a pipeline name.
+node_vulnerability.csv,state_ut,B,text,Copied from pipeline_nodes.csv.
+node_vulnerability.csv,coordinate_status,B,text,"resolved / ambiguous / unresolved. An unlocated node still has topology, so it still appears here."
+node_vulnerability.csv,n_pipelines,C,count,How many pipelines name this place.
+node_vulnerability.csv,pipelines,A,text,Which pipelines name it.
+node_vulnerability.csv,degree_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Number of edges at this node in the register's topology."
+node_vulnerability.csv,betweenness_stated,C,0-1,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Brandes betweenness, normalised, UNWEIGHTED. Unweighted on purpose: lengths exist only on the drawable graph, and using them would make the two graphs incomparable. Cross-checked against networkx. (register's topology)"
+node_vulnerability.csv,is_articulation_stated,C,boolean,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. TRUE if removing this node increases the number of components — a single point of failure in the register's topology."
+node_vulnerability.csv,components_after_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Components remaining once this node is removed from the register's topology."
+node_vulnerability.csv,largest_component_after_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Size of the biggest surviving component after removing this node (register's topology)."
+node_vulnerability.csv,pairs_lost_on_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Node pairs that can no longer reach each other. Pairs involving the removed node itself are excluded, so this measures damage to the REST of the network (register's topology)."
+node_vulnerability.csv,degree_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Number of edges at this node in the drawable topology."
+node_vulnerability.csv,betweenness_drawable,C,0-1,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Brandes betweenness, normalised, UNWEIGHTED. Unweighted on purpose: lengths exist only on the drawable graph, and using them would make the two graphs incomparable. Cross-checked against networkx. (drawable topology)"
+node_vulnerability.csv,is_articulation_drawable,C,boolean,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. TRUE if removing this node increases the number of components — a single point of failure in the drawable topology."
+node_vulnerability.csv,components_after_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Components remaining once this node is removed from the drawable topology."
+node_vulnerability.csv,largest_component_after_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Size of the biggest surviving component after removing this node (drawable topology)."
+node_vulnerability.csv,pairs_lost_on_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Node pairs that can no longer reach each other. Pairs involving the removed node itself are excluded, so this measures damage to the REST of the network (drawable topology)."
+node_vulnerability.csv,rank_betweenness_stated,C,rank,"Rank by betweenness, 1 = most central, ties share the lower rank (register's topology)."
+node_vulnerability.csv,rank_betweenness_drawable,C,rank,"Rank by betweenness, 1 = most central, ties share the lower rank (drawable topology)."
+node_vulnerability.csv,rank_shift,C,places,How far this node's betweenness rank moves between the two graphs. A large shift means the figure is sensitive to the unlocated nodes.
+node_vulnerability.csv,stability_under_coordinate_missingness,C,text,"Whether this node's measures are unchanged between the stated and drawable topologies. Replaces metric_certainty. Agreement between those two graphs shows only that the five missing coordinates do not move this node; both graphs are built from the same source and carry the same unverified interconnection assumption, so it is NOT a statement about physical accuracy."
+node_vulnerability.csv,interconnection_basis,C,text,"States that pipelines sharing a place name are TREATED as connected there, and that the register does not say so. README 8.10."
+node_vulnerability.csv,provenance_category,C,text,C throughout. Nothing here is stated by the register.
+node_vulnerability.csv,degree_operational,C,count,Degree on the operational topology (edges of pipelines the register records as Operational).
+node_vulnerability.csv,betweenness_operational,C,ratio,Normalised unweighted betweenness centrality on the operational topology.
+node_vulnerability.csv,is_articulation_operational,C,TRUE/FALSE,Whether removing this node increases the component count of the operational topology.
+node_vulnerability.csv,components_after_removal_operational,C,count,Components of the operational topology after removing this node.
+node_vulnerability.csv,largest_component_after_removal_operational,C,count,Largest component of the operational topology after removing this node.
+node_vulnerability.csv,pairs_lost_on_removal_operational,C,count,Reachable pairs lost among the REMAINING nodes when this node is removed from the operational topology; pairs involving the removed node itself are excluded.
+node_vulnerability.csv,rank_betweenness_operational,C,rank,"Rank by betweenness_operational, 1 = highest."
+node_vulnerability.csv,in_operational_graph,C,TRUE/FALSE,Whether this node has at least one operational edge. FALSE for 32 of the 56 route points.
+nonlinear_exclusion_test.csv,scenario,C,text,Which pipelines' inferred adjacency is excluded in this run.
+nonlinear_exclusion_test.csv,pipelines_excluded,C,text,"PL Unique IDs excluded, semicolon separated."
+nonlinear_exclusion_test.csv,n_edges,C,count,Edges remaining.
+nonlinear_exclusion_test.csv,n_components,C,count,Connected components.
+nonlinear_exclusion_test.csv,largest_component,C,count,Nodes in the largest component.
+nonlinear_exclusion_test.csv,reachable_pairs,C,count,Reachable unordered node pairs.
+nonlinear_exclusion_test.csv,edges_removed,C,count,Edges removed relative to the published graph.
+nonlinear_exclusion_test.csv,reachable_pairs_lost,C,count,Reachable pairs lost relative to the published graph.
+nonlinear_exclusion_test.csv,reachable_pairs_lost_pct,C,percent,The same loss as a percentage of the published 579.
+nonlinear_exclusion_test.csv,spearman_rank_vs_published,C,ratio,Spearman correlation of the betweenness ranking against the published ranking over all 56 nodes.
+nonlinear_exclusion_test.csv,nodes_whose_rank_moved,C,count,Nodes whose betweenness rank differs from the published ranking.
+nonlinear_exclusion_test.csv,top10_retained,C,text,How many of the published top ten remain in the top ten.
+nonlinear_exclusion_test.csv,provenance_category,C,text,C.
+operations_reporting_groups.csv,month,A,YYYY-MM,Month printed on the MIS report title. Not a statement of the measurement period; see README.
+operations_reporting_groups.csv,reporting_group_id,C,text,Group key shared by pipelines reported under one printed figure.
+operations_reporting_groups.csv,n_pipelines_in_group,C,count,"Pipelines in this reporting group. 2 for the merged pair, 1 otherwise."
+operations_reporting_groups.csv,pipeline_ids,A,text,Semicolon-separated PL Unique IDs in the group.
+operations_reporting_groups.csv,pipeline_names,A,text,Semicolon-separated register pipeline names in the group.
+operations_reporting_groups.csv,is_merged_reporting,C,TRUE/FALSE,TRUE where the MIS prints one figure covering more than one pipeline.
+operations_reporting_groups.csv,gas_supplied_mmscmd,A,MMSCMD,"Gas supplied as printed, carried exactly once per group. NA where the source prints a dash or an empty cell; never 0."
+operations_reporting_groups.csv,determined_capacity_mmscmd,A,MMSCMD,Determined capacity as printed. NA where absent.
+operations_reporting_groups.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed. May exceed 100; see README.
+operations_reporting_groups.csv,mis_section,A,text,Which MIS table the row came from.
+operations_reporting_groups.csv,aggregation_note,C,text,Standing instruction: sum this table rather than pipeline_operations.csv.
+operations_reporting_groups.csv,provenance_category,C,text,"Row-level provenance. The gas, capacity and utilisation figures are A, carried verbatim from the MIS; the grouping that deduplicates them is C."
+operations_source_disagreements.csv,authorisation_date_mis,A,date,"Authorisation date as the MIS prints it, dd.mm.yyyy."
+operations_source_disagreements.csv,authorised_length_km,A,km,Authorised length as the MIS prints it.
+operations_source_disagreements.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed.
+operations_source_disagreements.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
+operations_source_disagreements.csv,determined_capacity_mmscmd,A,MMSCMD,Monthly determined capacity as printed.
+operations_source_disagreements.csv,entity_mis,A,text,Operating entity as the MIS prints it.
+operations_source_disagreements.csv,gas_supplied_mmscmd,A,MMSCMD,Gas supplied as printed; NA for a dash or a blank.
+operations_source_disagreements.csv,hydrotested_length_km,A,km,Hydrotested length as printed.
+operations_source_disagreements.csv,lowered_length_km,A,km,Lowered length as printed.
+operations_source_disagreements.csv,merged_in_source,A,text,TRUE where the MIS printed one set of figures for two pipelines.
+operations_source_disagreements.csv,merged_with,A,text,"The other pipeline name sharing that figure, or NA."
+operations_source_disagreements.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
+operations_source_disagreements.csv,operating_length_km,A,km,Operating length as printed.
+operations_source_disagreements.csv,pipeline_name_mis,A,text,Pipeline name as the MIS prints it.
+operations_source_disagreements.csv,reason,C,text,"Why the row is here and not in pipeline_operations.csv. Every entry is a disagreement between two PNGRB documents, or a pipeline authorised after the register release this dataset describes."
+operations_source_disagreements.csv,section,A,text,Which MIS table the row came from.
+operations_source_disagreements.csv,sno,A,count,"Serial number as printed in the MIS. These are not always consecutive: the October 2025 under-construction table runs 1, 2, 3, 5, 6, 7."
+operations_source_disagreements.csv,states_mis,A,text,States the MIS says the pipeline passes through.
+operations_source_disagreements.csv,target_completion,A,text,Target completion as printed.
+operations_source_disagreements.csv,under_construction_length_km,A,km,Under-construction length as printed.
+operations_source_disagreements.csv,utilisation_check,C,text,Whether the row reproduced the regulator's identity.
+operations_source_disagreements.csv,welded_length_km,A,km,Welded length as printed.
+operations_utilisation_check.csv,month,A,YYYY-MM,Month printed on the MIS report title.
+operations_utilisation_check.csv,pipeline_id,A,text,PL Unique ID.
+operations_utilisation_check.csv,gas_supplied_mmscmd,A,MMSCMD,As printed.
+operations_utilisation_check.csv,determined_capacity_mmscmd,A,MMSCMD,As printed.
+operations_utilisation_check.csv,capacity_utilisation_printed_pct,A,percent,Utilisation as printed by the regulator.
+operations_utilisation_check.csv,utilisation_recomputed_pct,C,percent,"gas supplied / determined capacity x 100, recomputed. NA where an input is NA."
+operations_utilisation_check.csv,residual_pct_points,C,percentage points,Absolute difference between recomputed and printed. NA where the check could not run.
+operations_utilisation_check.csv,outcome,C,text,"passed, failed, or not_checked. A row with NA among the three figures is not_checked, never passed."
+operations_utilisation_check.csv,check_text,C,text,"The utilisation_check string recorded in pipeline_operations.csv, verbatim."
+operations_utilisation_check.csv,provenance_category,C,text,C.
+operations_utilisation_summary.csv,records_total,C,count,Rows in pipeline_operations.csv.
+operations_utilisation_summary.csv,records_checked,C,count,Rows on which the identity check could run.
+operations_utilisation_summary.csv,records_passed,C,count,Rows passing within the stated tolerance.
+operations_utilisation_summary.csv,records_failed,C,count,Rows failing the identity check.
+operations_utilisation_summary.csv,records_not_checked,C,count,"Rows where an input is NA, so the check did not run."
+operations_utilisation_summary.csv,residual_max_pct_points,C,percentage points,Largest residual across checked rows.
+operations_utilisation_summary.csv,residual_median_pct_points,C,percentage points,Median residual.
+operations_utilisation_summary.csv,residual_p95_pct_points,C,percentage points,95th percentile residual.
+operations_utilisation_summary.csv,tolerance_implied_pct_points,C,percentage points,"The tolerance the published data implies, recovered from the residuals rather than asserted."
+operations_utilisation_summary.csv,tolerance_basis,C,text,How the tolerance figure was arrived at.
+operations_utilisation_summary.csv,not_checked_rule,C,text,The standing rule that an unrunnable check is never reported as passed.
+operations_utilisation_summary.csv,provenance_category,C,text,C.
+pipeline_edges.csv,edge_id,A,text,Stable edge identifier E001-E047.
+pipeline_edges.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
+pipeline_edges.csv,pipeline_name,A,text,Copied from the master.
+pipeline_edges.csv,operator_code,A,text,Copied from the master.
+pipeline_edges.csv,pipeline_category,A,text,Copied from the master.
+pipeline_edges.csv,status,A,text,Copied from the master.
+pipeline_edges.csv,segment_order,A,integer,Position of this edge along the printed name.
+pipeline_edges.csv,from_node_id,A,text,Foreign key to pipeline_nodes.csv.
+pipeline_edges.csv,from_node_name,A,text,Route point as printed in the pipeline name.
+pipeline_edges.csv,to_node_id,A,text,Foreign key to pipeline_nodes.csv.
+pipeline_edges.csv,to_node_name,A,text,Route point as printed in the pipeline name.
+pipeline_edges.csv,from_node_class,C,text,"Interconnection / Terminal / IntermediateRoutePoint, from the node table."
+pipeline_edges.csv,to_node_class,C,text,"Interconnection / Terminal / IntermediateRoutePoint, from the node table."
+pipeline_edges.csv,directed,A,boolean,Always FALSE. The register states no flow direction and several of these lines reverse in operation.
+pipeline_edges.csv,direction_note,A,text,Says that from/to is presentation order only.
+pipeline_edges.csv,sequence_is_traversal,A,boolean,"FALSE for 17.03 and 17.20, whose printed order is not a single path."
+pipeline_edges.csv,traversal_note,A,text,"Why, on the two pipelines where it is FALSE. Blank otherwise."
+pipeline_edges.csv,geometry_available,B,boolean,FALSE on the 8 edges joining an unlocated node. Those edges are still published.
+pipeline_edges.csv,length_km,B,km,Geodesic between two settlement centroids. Literal 'NA' where no geometry - never 0.
+pipeline_edges.csv,length_method,B,text,"States that this is a centroid-to-centroid geodesic, NOT the routed length."
+pipeline_edges.csv,edge_status,B,text,"drawable, or which endpoint is missing."
+pipeline_edges.csv,gap_reason,B,text,Which node has no coordinate. Blank only on drawable edges.
+pipeline_edges.csv,edge_source,A,text,The pipeline name in the register - the only place route points are stated.
+pipeline_edges.csv,provenance_category,A,text,"A for topology, B for length."
+pipeline_master.csv,pipeline_id,A,text,"PL Unique ID exactly as printed in the register, e.g. 17.03.NGPL. Primary key."
+pipeline_master.csv,pipeline_name,A,text,Pipeline name verbatim. For Common Carrier pipelines this is also the ONLY source of route points (README s4).
+pipeline_master.csv,pipeline_category,A,text,"Common Carrier / Tie-in / Dedicated, from which register table the row came."
+pipeline_master.csv,status,A,text,"Operational / Under Construction, from the register table."
+pipeline_master.csv,authorization_regulation,A,text,Regulation under which authorized; Section 42 rows noted.
+pipeline_master.csv,operator_code,A,text,Short operator code. Glossary in 01_build_pipeline_master.py.
+pipeline_master.csv,operator_name,A,text,Authorized entity verbatim. Two rows inherit a merged PDF cell; see notes.
+pipeline_master.csv,authorization_date,A,date,Date of authorization as printed. NA where the register leaves it blank.
+pipeline_master.csv,authorized_length_km,A,km,Authorized length. Sums reproduce the register's page-1 subtotals.
+pipeline_master.csv,operating_length_km,A,km,"Operating length. 17.18 is a genuine measured 0, annotated in notes; not a missing value."
+pipeline_master.csv,under_construction_km,A,km,"Under-construction length, carried separately and never merged into the others."
+pipeline_master.csv,capacity_mmscmd,A,MMSCMD,"Design capacity, parsed. NA where the register gives no single number."
+pipeline_master.csv,capacity_verbatim,A,text,"Capacity cell exactly as printed, retained because several are ranges or footnoted."
+pipeline_master.csv,target_completion,A,text,"Target completion for under-construction rows, verbatim."
+pipeline_master.csv,states_covered_verbatim,A,text,States/UTs exactly as printed. NOT split and NOT counted here - use ngpl_paths.normalise_states().
+pipeline_master.csv,pdf_table,A,text,Which of the register's 9 tables this row came from.
+pipeline_master.csv,pdf_row,A,integer,"Row number within that table, for row-span verification."
+pipeline_master.csv,source_document,A,text,"Source file name, 20251231_NGPL.pdf."
+pipeline_master.csv,in_graph_scope,A,boolean,"TRUE for the 37 Common Carrier pipelines. Rule stated in README s3, not a judgement call."
+pipeline_master.csv,notes,A,text,"Per-row caveats: merged cells, shared length cells, measured zeros."
+pipeline_nodes.csv,node_id,A,text,"Stable published identifier N001-N056, assigned over ALL names alphabetically. Resolving a node later must never renumber the others."
+pipeline_nodes.csv,node_name,A,text,Name as printed in a pipeline title.
+pipeline_nodes.csv,node_class,C,text,"Interconnection if named by 2+ pipelines, else Terminal or IntermediateRoutePoint. Derived, reproducible."
+pipeline_nodes.csv,facility_type,A,text,"UNKNOWN - the register names the place, not the facility."
+pipeline_nodes.csv,state_ut,B,text,"State of the matched gazetteer entry, constrained to a state the pipeline is recorded as crossing."
+pipeline_nodes.csv,latitude,B,degrees (EPSG:4326),"Settlement centroid, NOT a facility location. Empty where unresolved - never 0."
+pipeline_nodes.csv,longitude,B,degrees (EPSG:4326),"Settlement centroid, NOT a facility location. Empty where unresolved - never 0."
+pipeline_nodes.csv,coordinate_status,B,text,resolved / ambiguous / unresolved. Exhaustive; drives the gap logic in step 6.
+pipeline_nodes.csv,coordinate_source,B,text,"GeoNames IN.txt, or UNRESOLVED."
+pipeline_nodes.csv,coordinate_method,B,text,Which matching tier and rule produced the match.
+pipeline_nodes.csv,coordinate_accuracy,B,text,What kind of object the coordinate is. Always says centroid where it is one.
+pipeline_nodes.csv,coordinate_date,B,date,Gazetteer access date.
+pipeline_nodes.csv,name_provenance,A,text,"A - pipeline name, PNGRB register."
+pipeline_nodes.csv,coordinate_provenance,B,text,"B - GeoNames gazetteer, state-constrained."
+pipeline_nodes.csv,pipelines,A,text,Semicolon list of pipelines naming this node.
+pipeline_nodes.csv,n_pipelines,C,count,Length of that list.
+pipeline_nodes.csv,roles,A,text,Semicolon list of roles this node plays.
+pipeline_nodes.csv,legacy_delta_km,B,km,"Distance to an independent coordinate of unknown provenance. Corroboration only, never a published value. Recomputed by the validator, never trusted as stored."
+pipeline_nodes.csv,status,B,text,Human-readable outcome including candidate counts.
+pipeline_offtakes.csv,offtake_id,A,text,"Stable row identifier. GA IDs repeat, so this table is not keyed on them."
+pipeline_offtakes.csv,pdf_s_no,A,integer,The register's own S.No. Repeats where one GA taps the network several times.
+pipeline_offtakes.csv,ga_id,A,text,Geographical Area ID. NOT unique: 9.72 and 9.29 each appear twice.
+pipeline_offtakes.csv,ga_name,A,text,The CGD area as named in the register.
+pipeline_offtakes.csv,cgd_entity,A,text,The authorised city-gas distributor.
+pipeline_offtakes.csv,stpl_length_km,A,km,Spur line length. Sums reproduce the register's printed 558 km per table.
+pipeline_offtakes.csv,status,A,text,Operational (pp. 9-13) or Under Construction (pp. 17-18).
+pipeline_offtakes.csv,tap_from_verbatim,A,text,"What the register prints in the tap-off column, verbatim - including the rows that name a gas source rather than a pipeline."
+pipeline_offtakes.csv,transmission_entity,A,text,The transmission operator as recorded by the register.
+pipeline_offtakes.csv,tap_acronym_expansion,C,text,What the acronym is read as expanding to. 'NA' where unmapped.
+pipeline_offtakes.csv,pipeline_id,C,text,"The trunk pipeline this taps, or UNKNOWN. Mapped only where the acronym expands unambiguously AND the recorded entity matches that pipeline's operator."
+pipeline_offtakes.csv,pipeline_name_matched,C,text,"The register's own name for that ID, copied from the master - not a paraphrase, so id and name can be checked by exact equality."
+pipeline_offtakes.csv,link_basis,C,text,"Why the link was made, withheld or left unmapped. Never blank on an UNKNOWN row."
+pipeline_offtakes.csv,link_provenance_category,C,text,"C - the link is inferred, everything else in the row is transcribed."
+pipeline_offtakes.csv,pdf_page,A,integer,Page of the register this row was transcribed from.
+pipeline_offtakes.csv,source_document,A,text,20251231_NGPL.pdf.
+pipeline_offtakes.csv,provenance_category,A,text,"Which columns are A and which are C, stated per row."
+pipeline_operations.csv,pipeline_id,C,text,"The register pipeline this MIS row was matched to. The MIS prints no PL Unique ID, so this is the result of the join in 19_join_operations.py, not a value either document states."
+pipeline_operations.csv,pipeline_name_register,A,text,"Name as the register prints it, carried through so the match can be read without opening pipeline_master.csv."
+pipeline_operations.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
+pipeline_operations.csv,mis_section,A,text,"Which MIS table the row came from: operational, partially_commissioned or under_construction."
+pipeline_operations.csv,is_merged_figure,A,text,TRUE where the MIS prints ONE set of figures covering two pipelines. The figures are repeated against both and must not be added together or divided between them.
+pipeline_operations.csv,merged_with_pipeline_id,C,text,"The other pipeline sharing that merged figure, or NA."
+pipeline_operations.csv,authorised_length_km,A,km,Authorised length as the MIS prints it. Compared with the register's figure; see length_agrees.
+pipeline_operations.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
+pipeline_operations.csv,determined_capacity_mmscmd,A,MMSCMD,"Monthly determined capacity as printed. This, not design capacity, is the denominator of capacity_utilisation_pct."
+pipeline_operations.csv,gas_supplied_mmscmd,A,MMSCMD,"Natural gas supplied in the reported month. NA where the report prints a dash or leaves the cell blank -- an under-construction pipeline supplies no gas, which is not the same as supplying zero."
+pipeline_operations.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed. Values above 100 occur and are not errors: the pipeline carried more than its determined capacity.
+pipeline_operations.csv,operating_length_km,A,km,Operating length as printed.
+pipeline_operations.csv,under_construction_length_km,A,km,Under-construction length as printed.
+pipeline_operations.csv,join_key_used,C,text,entity+date where that pair is unique in the register; entity+date+name where it is not. Eleven register keys are shared by two or more pipelines.
+pipeline_operations.csv,authorised_length_register_km,A,km,"The register's authorised length for the matched pipeline, carried so the comparison can be checked."
+pipeline_operations.csv,length_agrees,C,text,Outcome of comparing the two authorised lengths. A merged figure covers two pipelines and is marked not comparable.
+pipeline_operations.csv,utilisation_check,C,text,"Whether the row reproduces the regulator's own identity, utilisation = supplied / determined x 100. Rows with an NA among the three are recorded as NOT CHECKED, never as passed."
+pipeline_operations.csv,provenance_category,C,text,States which columns are source-derived and which are the join.
+pipeline_operations.csv,reporting_group_id,C,text,"The unit the regulator actually reports on. Pipelines sharing one printed MIS figure share a group id; every other pipeline is its own group. Sum operations_reporting_groups.csv, not this file, when aggregating gas supplied: summing this file double-counts a merged figure."
+pipeline_state_coverage.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
+pipeline_state_coverage.csv,pipeline_name,A,text,Copied from the topology table.
+pipeline_state_coverage.csv,topology_class,A,text,linear or areal.
+pipeline_state_coverage.csv,n_states_register,C,count,How many states the register records for this pipeline.
+pipeline_state_coverage.csv,n_states_reached,C,count,How many of those at least one named route point lies in. 'NA' for areal.
+pipeline_state_coverage.csv,states_register,A,text,"The states the register records, semicolon separated."
+pipeline_state_coverage.csv,states_reached,C,text,States entered by at least one located node.
+pipeline_state_coverage.csv,states_not_reached,C,text,"The gap. For a finding row, these are states the pipeline's name cannot account for."
+pipeline_state_coverage.csv,n_nodes,C,count,Route points the pipeline's name states.
+pipeline_state_coverage.csv,n_nodes_unresolved,C,count,How many of those have no coordinate. Non-zero forces the inconclusive verdict.
+pipeline_state_coverage.csv,all_nodes_located,C,boolean,Required TRUE on any finding row.
+pipeline_state_coverage.csv,coverage_verdict,C,text,complete / incomplete_route_points_unnamed / inconclusive_unresolved_node / not_applicable_areal. Exhaustive. See README 8.8.
+pipeline_state_coverage.csv,evidence_note,C,text,"Why this verdict, in words, per row."
+pipeline_state_coverage.csv,provenance_category,C,text,C. This table compares two Category-A facts.
+pipeline_states.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
+pipeline_states.csv,pipeline_name,A,text,Copied from the master for readability.
+pipeline_states.csv,pipeline_category,A,text,Common Carrier / Tie-in / Dedicated.
+pipeline_states.csv,status,A,text,Operational / Under Construction.
+pipeline_states.csv,in_graph_scope,A,boolean,TRUE for the 37 Common Carrier pipelines.
+pipeline_states.csv,state_ut,A,text,"One state or UT, canonical form. 'NOT_STATED' where the register records none - never blank, never dropped."
+pipeline_states.csv,states_covered_verbatim,A,text,"The register's cell exactly as printed, retained so the split can be re-checked."
+pipeline_states.csv,state_source,A,text,Always the register's States Covered column.
+pipeline_states.csv,normalisation_note,A,text,"Set where the canonical name differs from the printed form (abbreviation, '&', 'UT of', older name)."
+pipeline_states.csv,provenance_category,A,text,A. This table splits a source cell and computes nothing.
+pipeline_topology.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
+pipeline_topology.csv,pipeline_name,A,text,Copied from the master for readability.
+pipeline_topology.csv,topology_class,A,text,"linear (route named) or areal (service area named). Listed explicitly, not regex-derived."
+pipeline_topology.csv,n_waypoints_stated,A,count,Number of route points the pipeline's own name states. 0 for areal.
+pipeline_topology.csv,in_graph_v1,A,boolean,TRUE for the 27 linear pipelines forming the v1 graph.
+pipeline_topology.csv,waypoint_sequence,A,text,"Waypoints in printed order, ' -> ' separated."
+pipeline_topology.csv,waypoint_source,A,text,Always the pipeline name; the register states route points nowhere else.
+pipeline_topology.csv,topology_note,A,text,"Why a name was read the way it was, or why the pipeline is areal."
+ranking_agreement.csv,comparison,C,,"Which rankings are compared: G_stated vs G_drawable, over all 56 nodes or the 51 located nodes"
+ranking_agreement.csv,n_nodes,C,count,Number of nodes compared
+ranking_agreement.csv,spearman_rho,C,dimensionless,Spearman rank correlation of betweenness between the two topologies
+ranking_agreement.csv,kendall_tau_b,C,dimensionless,Kendall tau-b of betweenness between the two topologies
+ranking_agreement.csv,top5_retained,C,count (0-5),Number of the five most central nodes on G_stated that are also in the top five on G_drawable
+ranking_agreement.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
+register_changes.csv,pl_unique_id,A,text,PL Unique ID as printed.
+register_changes.csv,pipeline_name,A,text,Pipeline name as printed.
+register_changes.csv,change_type,A,text,"added, withdrawn or reclassified, between the two register releases."
+register_changes.csv,category_from,A,text,"Category in the 31 December 2025 release, or NA if absent."
+register_changes.csv,category_to,A,text,Category in the 30 June 2026 release.
+register_changes.csv,operator,A,text,Operating entity as printed.
+register_changes.csv,authorisation_date,A,YYYY-MM-DD,Authorisation date as printed.
+register_changes.csv,authorised_length_km,A,km,Authorised length as printed.
+register_changes.csv,note,C,text,What the change means for a user joining the two releases.
+register_changes.csv,release_from,A,YYYY-MM-DD,Earlier register release.
+register_changes.csv,release_to,A,YYYY-MM-DD,Later register release.
+register_changes.csv,source_document,A,text,The two register PDFs the values were read from.
+register_changes.csv,provenance_category,A,text,A: read directly off the two register PDFs.
+register_subtotal_movements.csv,quantity,A,text,Subtotal printed in both releases.
+register_subtotal_movements.csv,printed_from,A,number,Value printed in the 31 December 2025 release.
+register_subtotal_movements.csv,printed_to,A,number,Value printed in the 30 June 2026 release.
+register_subtotal_movements.csv,unit,A,text,km or count.
+register_subtotal_movements.csv,movement,C,number,printed_to minus printed_from.
+register_subtotal_movements.csv,release_from,A,YYYY-MM-DD,Earlier release.
+register_subtotal_movements.csv,release_to,A,YYYY-MM-DD,Later release.
+register_subtotal_movements.csv,source_document,A,text,The two register PDFs.
+register_subtotal_movements.csv,provenance_category,A,text,"A, except movement, which is C."
 route_segments.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
 route_segments.csv,seq_from,A,integer,Waypoint index at the start of this pair.
 route_segments.csv,seq_to,A,integer,Waypoint index at the end of this pair.
@@ -117,196 +410,32 @@ route_status.csv,sinuosity_flag,C,text,ok / marginally shorter / high ratio / FA
 route_status.csv,centroid_allowance_km,C,km,10 km per node. The shortfall a settlement centroid standing in for a terminal can explain.
 route_status.csv,path_assumption,A,text,Whether the printed order is read as a traversal. False for merged or branching authorizations.
 route_status.csv,geometry_note,A,text,"Why a pipeline is areal, not a path, or otherwise special."
+table2a_operational_betweenness.csv,node_id,A,text,Route point identifier.
+table2a_operational_betweenness.csv,node_name,A,text,Route point name as printed in the pipeline name.
+table2a_operational_betweenness.csv,betweenness_stated,C,ratio,Normalised unweighted betweenness on the stated topology (47 edges).
+table2a_operational_betweenness.csv,betweenness_drawable,C,ratio,Normalised unweighted betweenness on the drawable topology (39 edges).
+table2a_operational_betweenness.csv,betweenness_operational,C,ratio,Normalised unweighted betweenness on the operational topology (21 edges). Only nine of the 56 route points are non-zero here.
+table2a_operational_betweenness.csv,degree_operational,C,count,Degree on the operational topology.
+table2a_operational_betweenness.csv,is_articulation_operational,C,TRUE/FALSE,Whether removing this node increases the component count of the operational topology.
+table2a_operational_betweenness.csv,provenance_category,C,text,C.
+table3_geocoding_outcome.csv,candidate_entries_in_permitted_states,C,text,"Band: Zero, Exactly one, More than one, or Total. The bands partition all 56 route points."
+table3_geocoding_outcome.csv,route_points,C,count,Route points in this band.
+table3_geocoding_outcome.csv,coordinate_assigned,C,count,Route points in this band that received a published coordinate.
+table3_geocoding_outcome.csv,recorded_ambiguous,C,count,Route points recorded ambiguous: in-state candidates exist but none was corroborated.
+table3_geocoding_outcome.csv,no_coordinate,C,count,Route points in this band with no published coordinate.
+table3_geocoding_outcome.csv,compared_against_working_table,C,count,Route points for which a comparison against the authors' earlier working coordinate table was possible.
+table3_geocoding_outcome.csv,largest_disagreement_km,C,km,"Largest distance between the accepted coordinate and the working table, in this band."
+table3_geocoding_outcome.csv,median_disagreement_km,C,km,Median of the same distances.
+table3_geocoding_outcome.csv,disagreements_over_25km,C,count,Accepted coordinates disagreeing with the working table by more than the 25 km tie-break threshold. Zero throughout.
+table3_geocoding_outcome.csv,provenance_category,C,text,C: derived from the Category-A/B geocoding record.
+table3a_unresolved_reasons.csv,node_name,A,text,Route point name as printed in the pipeline name.
+table3a_unresolved_reasons.csv,coordinate_status,C,text,unresolved or ambiguous.
+table3a_unresolved_reasons.csv,gazetteer_matches_in_permitted_states,B,count,GeoNames entries with this name inside the states the register records for the pipeline.
+table3a_unresolved_reasons.csv,gazetteer_matches_countrywide,B,count,GeoNames entries with this name anywhere in India.
+table3a_unresolved_reasons.csv,obstacle_kind,C,text,"Which of three kinds of failure applies: name absent from the gazetteer entirely; present but never inside a permitted state; or multiple in-state candidates, none corroborated."
+table3a_unresolved_reasons.csv,obstacle_as_recorded,C,text,"The status string recorded in node_geocode_review.csv, verbatim."
+table3a_unresolved_reasons.csv,provenance_category,C,text,C.
 unsourced_locations.csv,location,A,text,A place name used as a route point in an earlier version of this dataset.
 unsourced_locations.csv,used_by,A,text,Which pipelines used it.
 unsourced_locations.csv,status,A,text,Why it is excluded: not stated as a route point anywhere in the register.
 unsourced_locations.csv,action,A,text,"Excluded from the graph, published here for transparency."
-pipeline_states.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
-pipeline_states.csv,pipeline_name,A,text,Copied from the master for readability.
-pipeline_states.csv,pipeline_category,A,text,Common Carrier / Tie-in / Dedicated.
-pipeline_states.csv,status,A,text,Operational / Under Construction.
-pipeline_states.csv,in_graph_scope,A,boolean,TRUE for the 37 Common Carrier pipelines.
-pipeline_states.csv,state_ut,A,text,"One state or UT, canonical form. 'NOT_STATED' where the register records none - never blank, never dropped."
-pipeline_states.csv,states_covered_verbatim,A,text,"The register's cell exactly as printed, retained so the split can be re-checked."
-pipeline_states.csv,state_source,A,text,Always the register's States Covered column.
-pipeline_states.csv,normalisation_note,A,text,"Set where the canonical name differs from the printed form (abbreviation, '&', 'UT of', older name)."
-pipeline_states.csv,provenance_category,A,text,A. This table splits a source cell and computes nothing.
-pipeline_state_coverage.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
-pipeline_state_coverage.csv,pipeline_name,A,text,Copied from the topology table.
-pipeline_state_coverage.csv,topology_class,A,text,linear or areal.
-pipeline_state_coverage.csv,n_states_register,C,count,How many states the register records for this pipeline.
-pipeline_state_coverage.csv,n_states_reached,C,count,How many of those at least one named route point lies in. 'NA' for areal.
-pipeline_state_coverage.csv,states_register,A,text,"The states the register records, semicolon separated."
-pipeline_state_coverage.csv,states_reached,C,text,States entered by at least one located node.
-pipeline_state_coverage.csv,states_not_reached,C,text,"The gap. For a finding row, these are states the pipeline's name cannot account for."
-pipeline_state_coverage.csv,n_nodes,C,count,Route points the pipeline's name states.
-pipeline_state_coverage.csv,n_nodes_unresolved,C,count,How many of those have no coordinate. Non-zero forces the inconclusive verdict.
-pipeline_state_coverage.csv,all_nodes_located,C,boolean,Required TRUE on any finding row.
-pipeline_state_coverage.csv,coverage_verdict,C,text,complete / incomplete_route_points_unnamed / inconclusive_unresolved_node / not_applicable_areal. Exhaustive. See README 8.8.
-pipeline_state_coverage.csv,evidence_note,C,text,"Why this verdict, in words, per row."
-pipeline_state_coverage.csv,provenance_category,C,text,C. This table compares two Category-A facts.
-pipeline_offtakes.csv,offtake_id,A,text,"Stable row identifier. GA IDs repeat, so this table is not keyed on them."
-pipeline_offtakes.csv,pdf_s_no,A,integer,The register's own S.No. Repeats where one GA taps the network several times.
-pipeline_offtakes.csv,ga_id,A,text,Geographical Area ID. NOT unique: 9.72 and 9.29 each appear twice.
-pipeline_offtakes.csv,ga_name,A,text,The CGD area as named in the register.
-pipeline_offtakes.csv,cgd_entity,A,text,The authorised city-gas distributor.
-pipeline_offtakes.csv,stpl_length_km,A,km,Spur line length. Sums reproduce the register's printed 558 km per table.
-pipeline_offtakes.csv,status,A,text,Operational (pp. 9-13) or Under Construction (pp. 17-18).
-pipeline_offtakes.csv,tap_from_verbatim,A,text,"What the register prints in the tap-off column, verbatim - including the rows that name a gas source rather than a pipeline."
-pipeline_offtakes.csv,transmission_entity,A,text,The transmission operator as recorded by the register.
-pipeline_offtakes.csv,tap_acronym_expansion,C,text,What the acronym is read as expanding to. 'NA' where unmapped.
-pipeline_offtakes.csv,pipeline_id,C,text,"The trunk pipeline this taps, or UNKNOWN. Mapped only where the acronym expands unambiguously AND the recorded entity matches that pipeline's operator."
-pipeline_offtakes.csv,pipeline_name_matched,C,text,"The register's own name for that ID, copied from the master - not a paraphrase, so id and name can be checked by exact equality."
-pipeline_offtakes.csv,link_basis,C,text,"Why the link was made, withheld or left unmapped. Never blank on an UNKNOWN row."
-pipeline_offtakes.csv,link_provenance_category,C,text,"C - the link is inferred, everything else in the row is transcribed."
-pipeline_offtakes.csv,pdf_page,A,integer,Page of the register this row was transcribed from.
-pipeline_offtakes.csv,source_document,A,text,20251231_NGPL.pdf.
-pipeline_offtakes.csv,provenance_category,A,text,"Which columns are A and which are C, stated per row."
-pipeline_edges.csv,edge_id,A,text,Stable edge identifier E001-E047.
-pipeline_edges.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
-pipeline_edges.csv,pipeline_name,A,text,Copied from the master.
-pipeline_edges.csv,operator_code,A,text,Copied from the master.
-pipeline_edges.csv,pipeline_category,A,text,Copied from the master.
-pipeline_edges.csv,status,A,text,Copied from the master.
-pipeline_edges.csv,segment_order,A,integer,Position of this edge along the printed name.
-pipeline_edges.csv,from_node_id,A,text,Foreign key to pipeline_nodes.csv.
-pipeline_edges.csv,from_node_name,A,text,Route point as printed in the pipeline name.
-pipeline_edges.csv,to_node_id,A,text,Foreign key to pipeline_nodes.csv.
-pipeline_edges.csv,to_node_name,A,text,Route point as printed in the pipeline name.
-pipeline_edges.csv,from_node_class,C,text,"Interconnection / Terminal / IntermediateRoutePoint, from the node table."
-pipeline_edges.csv,to_node_class,C,text,"Interconnection / Terminal / IntermediateRoutePoint, from the node table."
-pipeline_edges.csv,directed,A,boolean,Always FALSE. The register states no flow direction and several of these lines reverse in operation.
-pipeline_edges.csv,direction_note,A,text,Says that from/to is presentation order only.
-pipeline_edges.csv,sequence_is_traversal,A,boolean,"FALSE for 17.03 and 17.20, whose printed order is not a single path."
-pipeline_edges.csv,traversal_note,A,text,"Why, on the two pipelines where it is FALSE. Blank otherwise."
-pipeline_edges.csv,geometry_available,B,boolean,FALSE on the 8 edges joining an unlocated node. Those edges are still published.
-pipeline_edges.csv,length_km,B,km,Geodesic between two settlement centroids. Literal 'NA' where no geometry - never 0.
-pipeline_edges.csv,length_method,B,text,"States that this is a centroid-to-centroid geodesic, NOT the routed length."
-pipeline_edges.csv,edge_status,B,text,"drawable, or which endpoint is missing."
-pipeline_edges.csv,gap_reason,B,text,Which node has no coordinate. Blank only on drawable edges.
-pipeline_edges.csv,edge_source,A,text,The pipeline name in the register - the only place route points are stated.
-pipeline_edges.csv,provenance_category,A,text,"A for topology, B for length."
-node_vulnerability.csv,node_id,A,text,Foreign key to pipeline_nodes.csv.
-node_vulnerability.csv,node_name,A,text,Route point as printed in a pipeline name.
-node_vulnerability.csv,state_ut,B,text,Copied from pipeline_nodes.csv.
-node_vulnerability.csv,coordinate_status,B,text,"resolved / ambiguous / unresolved. An unlocated node still has topology, so it still appears here."
-node_vulnerability.csv,n_pipelines,C,count,How many pipelines name this place.
-node_vulnerability.csv,pipelines,A,text,Which pipelines name it.
-node_vulnerability.csv,degree_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Number of edges at this node in the register's topology."
-node_vulnerability.csv,betweenness_stated,C,0-1,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Brandes betweenness, normalised, UNWEIGHTED. Unweighted on purpose: lengths exist only on the drawable graph, and using them would make the two graphs incomparable. Cross-checked against networkx. (register's topology)"
-node_vulnerability.csv,is_articulation_stated,C,boolean,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. TRUE if removing this node increases the number of components — a single point of failure in the register's topology."
-node_vulnerability.csv,components_after_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Components remaining once this node is removed from the register's topology."
-node_vulnerability.csv,largest_component_after_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Size of the biggest surviving component after removing this node (register's topology)."
-node_vulnerability.csv,pairs_lost_on_removal_stated,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Node pairs that can no longer reach each other. Pairs involving the removed node itself are excluded, so this measures damage to the REST of the network (register's topology)."
-node_vulnerability.csv,degree_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Number of edges at this node in the drawable topology."
-node_vulnerability.csv,betweenness_drawable,C,0-1,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Brandes betweenness, normalised, UNWEIGHTED. Unweighted on purpose: lengths exist only on the drawable graph, and using them would make the two graphs incomparable. Cross-checked against networkx. (drawable topology)"
-node_vulnerability.csv,is_articulation_drawable,C,boolean,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. TRUE if removing this node increases the number of components — a single point of failure in the drawable topology."
-node_vulnerability.csv,components_after_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Components remaining once this node is removed from the drawable topology."
-node_vulnerability.csv,largest_component_after_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Size of the biggest surviving component after removing this node (drawable topology)."
-node_vulnerability.csv,pairs_lost_on_removal_drawable,C,count,"Computed twice: '_stated' over the topology the register's pipeline names imply, '_drawable' over the edges whose endpoints both have coordinates. Node pairs that can no longer reach each other. Pairs involving the removed node itself are excluded, so this measures damage to the REST of the network (drawable topology)."
-node_vulnerability.csv,rank_betweenness_stated,C,rank,"Rank by betweenness, 1 = most central, ties share the lower rank (register's topology)."
-node_vulnerability.csv,rank_betweenness_drawable,C,rank,"Rank by betweenness, 1 = most central, ties share the lower rank (drawable topology)."
-node_vulnerability.csv,rank_shift,C,places,How far this node's betweenness rank moves between the two graphs. A large shift means the figure is sensitive to the unlocated nodes.
-node_vulnerability.csv,metric_certainty,C,text,"'certain' only when the two graphs agree on degree, articulation, betweenness and pairs lost. Otherwise no single figure should be quoted without its range."
-node_vulnerability.csv,interconnection_basis,C,text,"States that pipelines sharing a place name are TREATED as connected there, and that the register does not say so. README 8.10."
-node_vulnerability.csv,provenance_category,C,text,C throughout. Nothing here is stated by the register.
-edge_criticality.csv,edge_id,A,text,Foreign key to pipeline_edges.csv.
-edge_criticality.csv,pipeline_id,A,text,Foreign key to pipeline_master.csv.
-edge_criticality.csv,from_node_id,A,text,Foreign key to pipeline_nodes.csv.
-edge_criticality.csv,from_node_name,A,text,Route point at one end.
-edge_criticality.csv,to_node_id,A,text,Foreign key to pipeline_nodes.csv.
-edge_criticality.csv,to_node_name,A,text,Route point at the other end.
-edge_criticality.csv,geometry_available,B,boolean,FALSE where an endpoint has no coordinate.
-edge_criticality.csv,length_km,B,km,Copied from pipeline_edges.csv. Literal 'NA' where no geometry.
-edge_criticality.csv,is_bridge_stated,C,boolean,TRUE if cutting this one segment disconnects part of the register's topology.
-edge_criticality.csv,is_bridge_drawable,C,boolean,"Same over the drawable topology. Literal 'NA' where the edge has no geometry — never FALSE, which would imply it was tested."
-edge_criticality.csv,bridge_meaning,C,text,"Plain-language statement of what a bridge is, carried per row."
-edge_criticality.csv,interconnection_basis,C,text,As in node_vulnerability.csv.
-edge_criticality.csv,provenance_category,C,text,C.
-network_summary.csv,graph,C,text,'stated' or 'drawable'.
-network_summary.csv,definition,C,text,Which edges this row's graph contains. Never blank.
-network_summary.csv,n_nodes,C,count,"All 56 named nodes, including unlocated ones."
-network_summary.csv,n_edges,C,count,"47 stated, 39 drawable."
-network_summary.csv,n_components,C,count,"Connected components. The drawable count is higher because of missing coordinates, NOT because the network is more fragmented."
-network_summary.csv,largest_component,C,count,Nodes in the biggest component.
-network_summary.csv,reachable_pairs,C,count,Unordered node pairs that can reach each other.
-network_summary.csv,n_articulation_points,C,count,Nodes whose removal splits the graph.
-network_summary.csv,n_bridges,C,count,Edges whose removal splits the graph. 44 of 47 on the stated graph — the network is very nearly a tree.
-network_summary.csv,mean_degree,C,edges/node,2 x edges / nodes.
-network_summary.csv,provenance_category,C,text,C.
-node_missingness_sensitivity.csv,distortion_rank,C,rank,"Rank of the node by spearman_rho_if_missing, ascending; 1 = its missing location would most change the order of the other nodes"
-node_missingness_sensitivity.csv,node_id,A,,"Node identifier, as in pipeline_nodes.csv"
-node_missingness_sensitivity.csv,node_name,A,,Route-point name as printed in the register
-node_missingness_sensitivity.csv,coordinate_status,B,,"resolved / ambiguous / unresolved, as in pipeline_nodes.csv"
-node_missingness_sensitivity.csv,degree_stated,C,edges,Degree of the node on G_stated (all 47 edges)
-node_missingness_sensitivity.csv,betweenness_stated,C,dimensionless,Normalised unweighted betweenness on G_stated
-node_missingness_sensitivity.csv,spearman_rho_if_missing,C,dimensionless,Spearman rank correlation between the other 55 nodes' betweenness on G_stated and on G_stated with this node's edges removed
-node_missingness_sensitivity.csv,kendall_tau_b_if_missing,C,dimensionless,"As spearman_rho_if_missing, using Kendall tau-b"
-node_missingness_sensitivity.csv,top5_retained_if_missing,C,count (0-5),"Of the five most central other nodes on G_stated, how many remain in the top five when this node's edges are removed"
-node_missingness_sensitivity.csv,betweenness_mass_lost_if_missing,C,fraction,1 - (sum of the other nodes' betweenness with this node's edges removed) / (sum on G_stated)
-node_missingness_sensitivity.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
-ranking_agreement.csv,comparison,C,,"Which rankings are compared: G_stated vs G_drawable, over all 56 nodes or the 51 located nodes"
-ranking_agreement.csv,n_nodes,C,count,Number of nodes compared
-ranking_agreement.csv,spearman_rho,C,dimensionless,Spearman rank correlation of betweenness between the two topologies
-ranking_agreement.csv,kendall_tau_b,C,dimensionless,Kendall tau-b of betweenness between the two topologies
-ranking_agreement.csv,top5_retained,C,count (0-5),Number of the five most central nodes on G_stated that are also in the top five on G_drawable
-ranking_agreement.csv,provenance_category,C,,"Provenance class of the row: C, derived analytical"
-pipeline_operations.csv,pipeline_id,C,text,"The register pipeline this MIS row was matched to. The MIS prints no PL Unique ID, so this is the result of the join in 19_join_operations.py, not a value either document states."
-pipeline_operations.csv,pipeline_name_register,A,text,"Name as the register prints it, carried through so the match can be read without opening pipeline_master.csv."
-pipeline_operations.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
-pipeline_operations.csv,mis_section,A,text,"Which MIS table the row came from: operational, partially_commissioned or under_construction."
-pipeline_operations.csv,is_merged_figure,A,text,TRUE where the MIS prints ONE set of figures covering two pipelines. The figures are repeated against both and must not be added together or divided between them.
-pipeline_operations.csv,merged_with_pipeline_id,C,text,"The other pipeline sharing that merged figure, or NA."
-pipeline_operations.csv,authorised_length_km,A,km,Authorised length as the MIS prints it. Compared with the register's figure; see length_agrees.
-pipeline_operations.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
-pipeline_operations.csv,determined_capacity_mmscmd,A,MMSCMD,"Monthly determined capacity as printed. This, not design capacity, is the denominator of capacity_utilisation_pct."
-pipeline_operations.csv,gas_supplied_mmscmd,A,MMSCMD,"Natural gas supplied in the reported month. NA where the report prints a dash or leaves the cell blank -- an under-construction pipeline supplies no gas, which is not the same as supplying zero."
-pipeline_operations.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed. Values above 100 occur and are not errors: the pipeline carried more than its determined capacity.
-pipeline_operations.csv,operating_length_km,A,km,Operating length as printed.
-pipeline_operations.csv,under_construction_length_km,A,km,Under-construction length as printed.
-pipeline_operations.csv,join_key_used,C,text,entity+date where that pair is unique in the register; entity+date+name where it is not. Eleven register keys are shared by two or more pipelines.
-pipeline_operations.csv,authorised_length_register_km,A,km,"The register's authorised length for the matched pipeline, carried so the comparison can be checked."
-pipeline_operations.csv,length_agrees,C,text,Outcome of comparing the two authorised lengths. A merged figure covers two pipelines and is marked not comparable.
-pipeline_operations.csv,utilisation_check,C,text,"Whether the row reproduces the regulator's own identity, utilisation = supplied / determined x 100. Rows with an NA among the three are recorded as NOT CHECKED, never as passed."
-pipeline_operations.csv,provenance_category,C,text,States which columns are source-derived and which are the join.
-node_throughput.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
-node_throughput.csv,node_id,A,text,"Route point, as in pipeline_nodes.csv."
-node_throughput.csv,node_name,A,text,Name as the register prints it.
-node_throughput.csv,degree_stated,C,count,Number of edges at this node on the stated topology; repeated from node_vulnerability.csv.
-node_throughput.csv,betweenness_stated,C,dimensionless,Normalised unweighted betweenness on the stated topology; repeated from node_vulnerability.csv so the two rankings sit side by side.
-node_throughput.csv,pipelines_at_node,A,text,Semicolon list of the pipelines meeting here.
-node_throughput.csv,pipelines_with_flow_data,C,text,"Those of them the MIS reports a gas-supplied figure for, in this month."
-node_throughput.csv,pipelines_without_flow_data,C,text,"Those it does not. A pipeline is listed here when the MIS prints no figure, not when it printed zero."
-node_throughput.csv,throughput_mmscmd,C,MMSCMD,"Sum of gas supplied over the DISTINCT pipelines meeting here; a figure the MIS prints for a merged pair is counted once. NA where no pipeline at this node has a figure -- never 0, because no data is not no gas."
-node_throughput.csv,throughput_basis,C,text,States the counting rule in the file itself.
-node_throughput.csv,provenance_category,C,text,C. Derived from the MIS figures and the edge list.
-throughput_vs_centrality.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
-throughput_vs_centrality.csv,n_nodes_compared,C,count,Nodes carrying both a betweenness and a throughput. Nodes without a throughput are excluded rather than scored zero.
-throughput_vs_centrality.csv,spearman_rho,C,dimensionless,Rank correlation between betweenness and throughput over those nodes.
-throughput_vs_centrality.csv,kendall_tau_b,C,dimensionless,"The same comparison, less sensitive to ties."
-throughput_vs_centrality.csv,top5_shared,C,count,How many nodes appear in both the five highest by betweenness and the five highest by throughput.
-throughput_vs_centrality.csv,top5_by_betweenness,C,text,"Those five node names, by betweenness."
-throughput_vs_centrality.csv,top5_by_throughput,C,text,"Those five node names, by throughput."
-throughput_vs_centrality.csv,provenance_category,C,text,C.
-operations_source_disagreements.csv,authorisation_date_mis,A,date,"Authorisation date as the MIS prints it, dd.mm.yyyy."
-operations_source_disagreements.csv,authorised_length_km,A,km,Authorised length as the MIS prints it.
-operations_source_disagreements.csv,capacity_utilisation_pct,A,percent,Capacity utilisation as printed.
-operations_source_disagreements.csv,design_capacity_mmscmd,A,MMSCMD,Design or authorised capacity as printed.
-operations_source_disagreements.csv,determined_capacity_mmscmd,A,MMSCMD,Monthly determined capacity as printed.
-operations_source_disagreements.csv,entity_mis,A,text,Operating entity as the MIS prints it.
-operations_source_disagreements.csv,gas_supplied_mmscmd,A,MMSCMD,Gas supplied as printed; NA for a dash or a blank.
-operations_source_disagreements.csv,hydrotested_length_km,A,km,Hydrotested length as printed.
-operations_source_disagreements.csv,lowered_length_km,A,km,Lowered length as printed.
-operations_source_disagreements.csv,merged_in_source,A,text,TRUE where the MIS printed one set of figures for two pipelines.
-operations_source_disagreements.csv,merged_with,A,text,"The other pipeline name sharing that figure, or NA."
-operations_source_disagreements.csv,month,A,text,"The month printed in the TITLE of the MIS report this row came from, YYYY-MM. It names the report; it is not an assertion about the calendar month in which the figures were measured. The regulator states the reference period separately and not identically in the two reports: the October 2025 report heads its physical-progress table (as on SEPTEMBER 2025), the July 2026 report leaves that heading unqualified and states its total lengths as on June 2026, and the October 2025 report is not even uniform internally. See README section 12.1."
-operations_source_disagreements.csv,operating_length_km,A,km,Operating length as printed.
-operations_source_disagreements.csv,pipeline_name_mis,A,text,Pipeline name as the MIS prints it.
-operations_source_disagreements.csv,reason,C,text,"Why the row is here and not in pipeline_operations.csv. Every entry is a disagreement between two PNGRB documents, or a pipeline authorised after the register release this dataset describes."
-operations_source_disagreements.csv,section,A,text,Which MIS table the row came from.
-operations_source_disagreements.csv,sno,A,count,"Serial number as printed in the MIS. These are not always consecutive: the October 2025 under-construction table runs 1, 2, 3, 5, 6, 7."
-operations_source_disagreements.csv,states_mis,A,text,States the MIS says the pipeline passes through.
-operations_source_disagreements.csv,target_completion,A,text,Target completion as printed.
-operations_source_disagreements.csv,under_construction_length_km,A,km,Under-construction length as printed.
-operations_source_disagreements.csv,utilisation_check,C,text,Whether the row reproduced the regulator's identity.
-operations_source_disagreements.csv,welded_length_km,A,km,Welded length as printed.

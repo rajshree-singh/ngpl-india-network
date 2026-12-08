@@ -1,15 +1,24 @@
-# Exact versions are not pinned because nothing here depends on recent
-# behaviour; any reasonably current release works. If you need to reproduce
-# byte-identically, the released package records the versions used.
+# Dependencies for ngpl-india-network.
+#
+# Floors below are the oldest release each script is known to work with.
+# The EXACT versions used to produce the published files are recorded in
+# metadata/build_environment.csv, written by scripts/32_record_environment.py
+# at build time. Reviewers 6 and 7 both asked for this; earlier releases of this
+# file declined to pin and asserted that the package recorded the versions used,
+# which it did not.
+#
+# To reproduce byte-identically, install the exact versions from
+# metadata/build_environment.csv rather than the floors below.
+
 pandas>=1.5
 numpy>=1.23
 pypdf>=3.0          # 10_validate_master.py reads the source PDF
 openpyxl>=3.0       # 10_validate_master.py reads the independent transcription
 pyproj>=3.4         # geodesic lengths in 07_build_routes.py
-networkx>=2.8       # INDEPENDENT cross-check in 15_validate_vulnerability.py.
-                    # Without it that check is SKIPPED and the validator exits
-                    # non-zero. It is not optional. Also used by
-                    # 16_missing_node_sensitivity.py.
+networkx>=2.8       # INDEPENDENT cross-check in 15_validate_vulnerability.py and
+                    # 22_build_operational_topology.py. Without it those checks are
+                    # SKIPPED and the validator exits non-zero. It is not optional.
+                    # Also used by 16_missing_node_sensitivity.py.
 scipy>=1.9          # Spearman rho and Kendall tau-b in
                     # 16_missing_node_sensitivity.py. kendalltau(variant="b")
                     # needs 1.7 or later; 1.9 is the floor tested.

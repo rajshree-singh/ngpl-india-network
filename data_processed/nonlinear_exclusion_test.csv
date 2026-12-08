@@ -1,0 +1,6 @@
+scenario,pipelines_excluded,n_edges,n_components,largest_component,reachable_pairs,edges_removed,reachable_pairs_lost,reachable_pairs_lost_pct,spearman_rank_vs_published,nodes_whose_rank_moved,top10_retained,provenance_category
+published,none,47,10,34,579,0,0,0.0,1.0000,0,10/10,C
+without 17.03.NGPL,17.03.NGPL,44,12,25,340,3,239,41.3,0.9368,35,7/10,C
+without 17.11.NGPL,17.11.NGPL,45,11,30,459,2,120,20.7,0.9938,16,10/10,C
+without 17.20.NGPL,17.20.NGPL,41,16,28,396,6,183,31.6,0.8666,48,7/10,C
+without all flagged,17.03.NGPL;17.11.NGPL;17.20.NGPL,36,20,17,167,11,412,71.2,0.7328,55,5/10,C

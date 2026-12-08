@@ -14,11 +14,11 @@ WHAT THIS CHECKS
       unless the report printed a numeral 0
   G5  a merged figure appears against exactly two pipelines, each naming the
       other in merged_with_pipeline_id
-  G6  node_throughput.csv: a node's throughput is NA whenever none of the
+  G6  node_incident_gas_supply.csv: a node's incident gas supply is NA whenever none of the
       pipelines meeting there has a flow figure -- never 0
-  G7  node_throughput.csv: throughput counts each pipeline once per node, and
+  G7  node_incident_gas_supply.csv: incident gas supply counts each pipeline once per node, and
       counts a merged pair once, not twice
-  G8  throughput_vs_centrality.csv reproduces from node_throughput.csv
+  G8  centrality_vs_incident_supply.csv reproduces from node_incident_gas_supply.csv
 
   A check that cannot run is reported as SKIPPED and the script exits non-zero.
   A skip is not a pass (see metadata/changelog.csv and the README on this).
@@ -35,8 +35,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ngpl_paths import DP, require
 
 require("data_processed/pipeline_operations.csv",
-        "data_processed/node_throughput.csv",
-        "data_processed/throughput_vs_centrality.csv",
+        "data_processed/node_incident_gas_supply.csv",
+        "data_processed/centrality_vs_incident_supply.csv",
         "data_processed/pipeline_master.csv",
         "data_processed/pipeline_edges.csv")
 
@@ -48,8 +48,8 @@ def audit(root=None):
     """Return (failures, skipped, n_checks). Pure, so --mutate can reuse it."""
     fail, skip, n = [], [], 0
     ops = read("pipeline_operations.csv", root)
-    thr = read("node_throughput.csv", root)
-    agr = read("throughput_vs_centrality.csv", root)
+    thr = read("node_incident_gas_supply.csv", root)
+    agr = read("centrality_vs_incident_supply.csv", root)
     master = {r["pipeline_id"]: r for r in read("pipeline_master.csv", root)}
     edges = read("pipeline_edges.csv", root)
 
@@ -121,13 +121,13 @@ def audit(root=None):
     # ---- G6 ----------------------------------------------------------------
     n += 1
     bad = [f"{r['node_id']}/{r['month']}" for r in thr
-           if r["pipelines_with_flow_data"] == "NA" and r["throughput_mmscmd"] != "NA"]
+           if r["pipelines_with_flow_data"] == "NA" and r["incident_pipeline_gas_supply_mmscmd"] != "NA"]
     if bad:
-        fail.append(f"G6 throughput is a number where no pipeline has flow data: {bad[:5]}")
+        fail.append(f"G6 incident supply is a number where no pipeline has flow data: {bad[:5]}")
     bad = [f"{r['node_id']}/{r['month']}" for r in thr
-           if r["pipelines_with_flow_data"] != "NA" and r["throughput_mmscmd"] == "NA"]
+           if r["pipelines_with_flow_data"] != "NA" and r["incident_pipeline_gas_supply_mmscmd"] == "NA"]
     if bad:
-        fail.append(f"G6 throughput is NA where flow data exists: {bad[:5]}")
+        fail.append(f"G6 incident supply is NA where flow data exists: {bad[:5]}")
 
     # ---- G7 ----------------------------------------------------------------
     n += 1
@@ -143,7 +143,7 @@ def audit(root=None):
                 partner[(r["month"], r["pipeline_id"])] = r["merged_with_pipeline_id"]
     bad = []
     for r in thr:
-        if r["throughput_mmscmd"] == "NA":
+        if r["incident_pipeline_gas_supply_mmscmd"] == "NA":
             continue
         seen, tot = set(), 0.0
         for p in sorted(pipes_at.get(r["node_id"], set())):
@@ -156,23 +156,26 @@ def audit(root=None):
                     continue
                 seen.add(pair)
             tot += supplied[k]
-        if abs(tot - float(r["throughput_mmscmd"])) > 0.02:
-            bad.append(f"{r['node_id']}/{r['month']} stored {r['throughput_mmscmd']} recomputed {tot:.2f}")
+        if abs(tot - float(r["incident_pipeline_gas_supply_mmscmd"])) > 0.02:
+            bad.append(f"{r['node_id']}/{r['month']} stored {r['incident_pipeline_gas_supply_mmscmd']} recomputed {tot:.2f}")
     if bad:
-        fail.append(f"G7 throughput does not recompute on {len(bad)} row(s): {bad[:4]}")
+        fail.append(f"G7 incident supply does not recompute on {len(bad)} row(s): {bad[:4]}")
 
     # ---- G8 ----------------------------------------------------------------
     n += 1
     try:
         from scipy.stats import spearmanr
         for a in agr:
-            sub = [r for r in thr if r["month"] == a["month"] and r["throughput_mmscmd"] != "NA"]
+            sub = [r for r in thr if r["month"] == a["month"] and r["incident_pipeline_gas_supply_mmscmd"] != "NA"]
             if len(sub) != int(a["n_nodes_compared"]):
                 fail.append(f"G8 {a['month']}: n_nodes_compared {a['n_nodes_compared']} "
-                            f"but {len(sub)} nodes have a throughput")
+                            f"but {len(sub)} nodes have an incident supply")
                 continue
+            # Indexing works on every SciPy version. The named attribute
+            # form needs SciPy 1.9, and raised AttributeError on SciPy 1.6
+            # on a reviewer-equivalent machine.
             rho = spearmanr([float(r["betweenness_stated"]) for r in sub],
-                            [float(r["throughput_mmscmd"]) for r in sub]).statistic
+                            [float(r["incident_pipeline_gas_supply_mmscmd"]) for r in sub])[0]
             if abs(rho - float(a["spearman_rho"])) > 1e-3:
                 fail.append(f"G8 {a['month']}: stored rho {a['spearman_rho']} recomputed {rho:.4f}")
     except ImportError:
@@ -185,18 +188,18 @@ def mutations(root):
     """Corrupt copies of the outputs. Every one must be caught."""
     import shutil, tempfile
     base_ops = read("pipeline_operations.csv")
-    base_thr = read("node_throughput.csv")
+    base_thr = read("node_incident_gas_supply.csv")
 
     def make(fn, mutate_ops=None, mutate_thr=None):
         td = tempfile.mkdtemp()
         os.makedirs(os.path.join(td, "data_processed"), exist_ok=True)
-        for f in ("pipeline_master.csv", "pipeline_edges.csv", "throughput_vs_centrality.csv"):
+        for f in ("pipeline_master.csv", "pipeline_edges.csv", "centrality_vs_incident_supply.csv"):
             shutil.copy(os.path.join(DP, f), os.path.join(td, "data_processed", f))
         ops = [dict(r) for r in base_ops]
         thr = [dict(r) for r in base_thr]
         if mutate_ops: mutate_ops(ops)
         if mutate_thr: mutate_thr(thr)
-        for f, rows in (("pipeline_operations.csv", ops), ("node_throughput.csv", thr)):
+        for f, rows in (("pipeline_operations.csv", ops), ("node_incident_gas_supply.csv", thr)):
             with open(os.path.join(td, "data_processed", f), "w", encoding="utf-8", newline="") as fh:
                 w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
         return os.path.join(td, "data_processed")   # audit() joins root + filename
@@ -220,13 +223,13 @@ def mutations(root):
                 .__setitem__("gas_supplied_mmscmd", "0")))
     yield ("one half of a merged pair deleted",
            make(None, mutate_ops=lambda o: o.remove(first(o, is_merged_figure="TRUE"))))
-    yield ("a node given a throughput although no pipeline there has flow data",
+    yield ("a node given an incident supply although no pipeline there has flow data",
            make(None, mutate_thr=lambda t: first(t, pipelines_with_flow_data="NA")
-                .update({"throughput_mmscmd": "42.0"})))
-    yield ("a node's stored throughput nudged off its recomputed value",
+                .update({"incident_pipeline_gas_supply_mmscmd": "42.0"})))
+    yield ("a node's stored incident supply nudged off its recomputed value",
            make(None, mutate_thr=lambda t: next(
-               r for r in t if r["throughput_mmscmd"] != "NA")
-               .__setitem__("throughput_mmscmd", "0.01")))
+               r for r in t if r["incident_pipeline_gas_supply_mmscmd"] != "NA")
+               .__setitem__("incident_pipeline_gas_supply_mmscmd", "0.01")))
 
 
 def main():
@@ -255,8 +258,8 @@ def main():
 
     fail, skip, n = audit()
     ops = read("pipeline_operations.csv")
-    thr = read("node_throughput.csv")
-    print(f"pipeline_operations.csv  {len(ops)} rows   node_throughput.csv  {len(thr)} rows")
+    thr = read("node_incident_gas_supply.csv")
+    print(f"pipeline_operations.csv  {len(ops)} rows   node_incident_gas_supply.csv  {len(thr)} rows")
     print(f"{n} check groups ran")
     for s in skip: print(f"  SKIP  {s}")
     for f in fail: print(f"  FAIL  {f}")
