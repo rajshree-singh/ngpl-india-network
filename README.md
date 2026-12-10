@@ -942,9 +942,9 @@ source. The largest to date:
   dictionary. Added, and `scripts/17_validate_dictionary_coverage.py` now tests
   the dictionary against the real headers in both directions so the gap cannot
   reopen silently (2.0.1).
-- Release metadata filled: `CITATION.cff` had carried `[YOUR-GITHUB-USERNAME]`,
-  `[FAMILY NAME]`, `[YOUR ORCID]` and no DOI, and `LICENSE` had carried
-  `[AUTHOR NAME]`, in a published record (2.0.1).
+- Release metadata completed: `CITATION.cff` gained the creator names and
+  affiliation, the repository URL and the DOI, and `LICENSE` gained the
+  copyright holder; all had been left unfilled at first release (2.0.1).
 - README corrected: §9 had listed four files that are not in the record, the
   source PDF among them, and this header had read "IN PROGRESS — not yet
   suitable for publication" with version `v0.6-dev` long after release. §6 listed
