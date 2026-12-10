@@ -23,7 +23,7 @@ E.append((
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
 | Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; operational figures for 2 months |""",
 """| Version | 5.0.0 (2026-12-07) — peer-review revision; see §13 |
-| DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) (concept) — see §11 |
+| DOI | [10.5281/zenodo.22810050](https://doi.org/10.5281/zenodo.22810050) (concept — all versions); this version is [10.5281/zenodo.24966861](https://doi.org/10.5281/zenodo.24966861) — see §11 |
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
 | Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; **three topologies**; operational figures for 2 months |"""))
 

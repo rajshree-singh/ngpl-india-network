@@ -13,7 +13,7 @@ not about a pipeline (§8.1, §8.5, §8.8).
 | | |
 |---|---|
 | Version | 5.0.0 (2026-12-07) — peer-review revision; see §13 |
-| DOI | [10.5281/zenodo.23077809](https://doi.org/10.5281/zenodo.23077809) (concept) — see §11 |
+| DOI | [10.5281/zenodo.22810050](https://doi.org/10.5281/zenodo.22810050) (concept — all versions); this version is [10.5281/zenodo.24966861](https://doi.org/10.5281/zenodo.24966861) — see §11 |
 | Primary source | PNGRB, *Natural Gas Pipeline Networks in India — December 2025* |
 | Coverage | 99 authorized natural gas pipelines; 37 in analytical scope; 27 in the graph; **three topologies**; operational figures for 2 months |
 | Spatial reference | EPSG:4326 published; EPSG:7755 for all metric operations |
@@ -721,8 +721,7 @@ left out rather than filled with a placeholder.
 **The accompanying article has four authors; this dataset has three, and that is
 deliberate.** A dataset credits the people who made the dataset. Lakshay Saini
 contributed to the article — the CRediT statement records writing, review and
-editing and project administration, the latter being the corresponding-author
-role — and not to the transcription, geocoding, graph
+editing — and not to the transcription, geocoding, graph
 construction or validation published here, so he appears on the Zenodo record as
 a contributor rather than a creator. A paper and the dataset it describes may legitimately
 carry different author lists; the article's CRediT statement is what records each
